@@ -876,9 +876,9 @@ public:
             DoZoneInCombat(nullptr, 100.0f);
         }
 
-        void JustEngagedWith(Unit* /*who*/) override
+        void JustEngagedWith(Unit* who) override
         {
-            _JustEngagedWith();
+            _JustEngagedWith(who);
 
             events.ScheduleEvent(EVENT_SOLAKAR_SAY_SUMMON, 1s);
             events.ScheduleEvent(SPELL_WAR_STOMP, 17s, 20s);
