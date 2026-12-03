@@ -134,12 +134,12 @@ public:
     {
         boss_magmus(Creature* creature) : BossAI(creature, TYPE_IRON_HALL) {}
 
-        void JustEngagedWith(Unit* /*who*/) override
+        void JustEngagedWith(Unit* who) override
         {
             if (instance)
                 instance->SetData(TYPE_IRON_HALL, IN_PROGRESS);
 
-            _JustEngagedWith();
+            _JustEngagedWith(who);
 
             if (instance)
             {
