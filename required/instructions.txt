@@ -20,7 +20,7 @@ edit2:
 This edit will change the harmless velocity error messages into debug messages. so they don't spam the world console.
 
 src/server/game/Movement/Spline/MoveSpline.cpp
-replace 1 line with the following code:
+replace 1 line with the following code as shown in edit2.png
 
 // quieter handling for small velocities: log at DEBUG instead of ERROR
 if (!(velocity > 0.01f))
