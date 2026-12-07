@@ -1,8 +1,13 @@
+instructions for: core-update.7z
+this file contains 4 files
+BattlegroundAV.cpp
+BattlegroundAV.h
+edit1.png
+edit2.png
 
 replace these 2 files:
 src\server\game\Battlegrounds\Zones\BattlegroundAV.cpp
 src\server\game\Battlegrounds\Zones\BattlegroundAV.h
-
 
 edit1:
 This edit will hide messages for removed pet spells.
@@ -12,7 +17,7 @@ src/server/game/Entities/Pet/Pet.cpp
 edit the 2 lines as shown in edit1.png
 
 edit2:
-This edit will change the harmless velocity error messages into debug messages. so they don't spam the worldconsole.
+This edit will change the harmless velocity error messages into debug messages. so they don't spam the world console.
 
 src/server/game/Movement/Spline/MoveSpline.cpp
 replace 1 line with the following code:
