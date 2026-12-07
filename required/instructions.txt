@@ -1,0 +1,28 @@
+
+replace these 2 files:
+src\server\game\Battlegrounds\Zones\BattlegroundAV.cpp
+src\server\game\Battlegrounds\Zones\BattlegroundAV.h
+
+
+edit1:
+This edit will hide messages for removed pet spells.
+Because IP needs to remove and re-add pet spells often, these messages will spam the in game console quite a bit.
+
+src/server/game/Entities/Pet/Pet.cpp
+edit the 2 lines as shown in edit1.png
+
+edit2:
+This edit will change the harmless velocity error messages into debug messages. so they don't spam the worldconsole.
+
+src/server/game/Movement/Spline/MoveSpline.cpp
+replace 1 line with the following code:
+
+// quieter handling for small velocities: log at DEBUG instead of ERROR
+if (!(velocity > 0.01f))
+{
+    if (unit)
+        LOG_DEBUG("misc.movesplineinitargs", "MoveSplineInitArgs::Validate: small velocity ({:.4f}) for {}", velocity, unit->GetGUID().ToString());
+    else
+        LOG_DEBUG("misc.movesplineinitargs", "MoveSplineInitArgs::Validate: small velocity for cyclic spline continuation");
+    return false;
+}
