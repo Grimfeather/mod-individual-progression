@@ -1007,7 +1007,7 @@ public:
         if (pItem->GetTemplate()->RequiredHonorRank == 0)
             return true;
 
-        if (player->GetByteValue(PLAYER_FIELD_BYTES, PLAYER_FIELD_BYTES_OFFSET_LIFETIME_MAX_PVP_RANK) == 0) // value is 0 player login
+        if (!player->IsInWorld() && player->GetByteValue(PLAYER_FIELD_BYTES, PLAYER_FIELD_BYTES_OFFSET_LIFETIME_MAX_PVP_RANK) == 0) // value is 0 at player login
             return true;
 
         switch (pItem->GetTemplate()->RequiredHonorRank)
