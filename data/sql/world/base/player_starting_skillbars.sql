@@ -1,3 +1,6 @@
+-- disabled until fixed
+
+/*
 DELETE FROM `playercreateinfo_action` WHERE `classMask` IN (1, 2, 3, 4, 5, 7, 8, 9, 11);
 INSERT INTO `playercreateinfo_action` (`raceMask`, `classMask`, `button`, `action`, `type`) VALUES
 (11, 5, 11, 4540, 128),
@@ -288,3 +291,4 @@ INSERT INTO `playercreateinfo_action` (`raceMask`, `classMask`, `button`, `actio
 (11, 8, 3, 28880, 0),
 (11, 8, 10, 159, 128),
 (11, 8, 11, 4540, 128);
+*/
