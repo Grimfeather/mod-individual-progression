@@ -1797,13 +1797,14 @@ INSERT INTO `creature_addon` (`guid`, `path_id`) VALUES
 (350998, 3509980),
 (350999, 3509990);
 
-DELETE FROM `creature_multispawn` WHERE `spawnId` IN (350995, 350996, 350997, 350998, 350999);
+/* DELETE FROM `creature_multispawn` WHERE `spawnId` IN (350995, 350996, 350997, 350998, 350999);
 INSERT INTO `creature_multispawn` (`spawnId`, `entry`) VALUES 
 (350995, 12382),
 (350996, 12382),
 (350997, 12382),
 (350998, 12382),
 (350999, 12382);
+*/
 
 DELETE FROM `waypoint_data`  WHERE `id` IN (3509950, 3509960, 3509970, 3509980, 3509990);
 INSERT INTO `waypoint_data` (`id`, `point`, `position_x`, `position_y`, `position_z`, `orientation`, `delay`) VALUES
