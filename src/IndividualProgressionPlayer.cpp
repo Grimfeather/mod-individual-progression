@@ -775,51 +775,6 @@ public:
         }
     }
 
-    struct DeadminesPatrol
-    {
-        uint32 bossEntry;
-        ObjectGuid::LowType leaderSpawnId;
-        Milliseconds delay;
-    };
-
-    // vMaNGOS spawns Rhahk'Zor's patrol 45s after the kill, Sneed's (it has one) 4s after and Gilnid's at once. 79373 and 79283 get Sneed's 4s.
-    static constexpr std::array<DeadminesPatrol, 4> DEADMINES_PATROLS =
-    {{
-        { RHAHK_ZOR, 79244, 45s },
-        { SNEED,     79170,  4s },
-        { SNEED,     79373,  4s },
-        { GILNID,    79283,  4s }
-    }};
-
-    // No smart_scripts row reacts to a movement inform with this id.
-    static constexpr uint32 DEADMINES_PATROL_POINT_ID = 90001;
-
-    static void SendDeadminesPatrols(Creature* boss)
-    {
-        Map* map = boss->GetMap();
-        Position const dest = boss->GetPosition();
-
-        for (DeadminesPatrol const& patrol : DEADMINES_PATROLS)
-        {
-            if (patrol.bossEntry != boss->GetEntry())
-                continue;
-
-            auto range = map->GetCreatureBySpawnIdStore().equal_range(patrol.leaderSpawnId);
-            for (auto it = range.first; it != range.second; ++it)
-            {
-                Creature* leader = it->second;
-                leader->m_Events.AddEventAtOffset([leader, dest]()
-                {
-                    if (!leader->IsAlive() || leader->IsInCombat())
-                        return;
-
-                    leader->GetMotionMaster()->MovePoint(DEADMINES_PATROL_POINT_ID, dest);
-                    leader->SignalFormationMovement();
-                }, patrol.delay);
-            }
-        }
-    }
-
     void OnPlayerCreatureKill(Player* killer, Creature* killed) override
     {
         if (!sIndividualProgression->enabled || !killed || !killer || !killer->IsInWorld())
@@ -827,53 +782,6 @@ public:
 
         Group* group = killer->GetGroup();
         uint32 entry = killed->GetEntry();
-
-        if (killer->GetMap()->GetId() == MAP_DEADMINES)
-        {
-            if (entry == RHAHK_ZOR || entry == SNEED || entry == GILNID)
-            {
-                if (group)
-                {
-                    for (GroupReference* itr = group->GetFirstMember(); itr != nullptr; itr = itr->next())
-                    {
-                        Player* member = itr->GetSource();
-                        if (!member || !sIndividualProgression->isNormalAccount(member))
-                            continue;
-
-                        switch (entry)
-                        {
-                        case RHAHK_ZOR:
-                            member->CastSpell(member, IPP_PHASE, false);
-                            break;
-                        case SNEED:
-                            member->CastSpell(member, IPP_PHASE_II, false);
-                            break;
-                        case GILNID:
-                            member->CastSpell(member, IPP_PHASE_III, false);
-                            break;
-                        }
-                    }
-                }
-                else // no group
-                {
-                    switch (entry)
-                    {
-                    case RHAHK_ZOR:
-                        killer->CastSpell(killer, IPP_PHASE, false);
-                        break;
-                    case SNEED:
-                        killer->CastSpell(killer, IPP_PHASE_II, false);
-                        break;
-                    case GILNID:
-                        killer->CastSpell(killer, IPP_PHASE_III, false);
-                        break;
-                    }
-                }
-
-                SendDeadminesPatrols(killed);
-            }
-            return;
-        }
 
         if (killer->GetMap()->GetId() == MAP_ALTERAC_VALLEY)
         {
