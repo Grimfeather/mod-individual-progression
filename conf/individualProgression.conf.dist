@@ -214,6 +214,20 @@ IndividualProgression.VanillaHunterPets = 1
 #
 IndividualProgression.WarlockDemonTrainers = 1
 
+# IndividualProgression.VanillaProfessions
+#
+#        Description: Enable this option to restore Vanilla/TBC professions: rank trainers, Cooking, Fishing and
+#                     First Aid ranks from books and quests, and recipes that trainers do not teach.
+#                     Disabled, profession trainers, what they teach and the rank books are AzerothCore's (3.3.5a) in
+#                     every tier. IndividualProgression.ProfessionTierCap is separate and still limits the rank per tier.
+#                     Changing this option needs a restart. A database from before this option existed also needs a
+#                     one-time restore for 0. See VanillaProfessions in the README.
+#
+#        Default:     1 - Enabled
+#                     0 - Disabled
+#
+IndividualProgression.VanillaProfessions = 1
+
 # IndividualProgression.SimpleConfigOverride
 #
 #        Description: If enabled, it will allow this module to set a few AzerothCore config values. The first one is required for this module.
