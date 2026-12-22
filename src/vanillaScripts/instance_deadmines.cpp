@@ -17,10 +17,9 @@
 
 #include "IndividualProgression.h"
 #include "AllMapScript.h"
-#include "Creature.h"
 #include "GameTime.h"
 #include "Map.h"
-#include "MotionMaster.h"
+#include "ObjectMgr.h"
 #include "UnitScript.h"
 
 struct DeadminesPatrol
@@ -28,25 +27,21 @@ struct DeadminesPatrol
     uint32 bossEntry;
     ObjectGuid::LowType bossSpawnId;
     uint32 spawnGroupId; // manual spawn group, see dungeon_deadmines.sql
-    ObjectGuid::LowType leaderSpawnId;
-    Milliseconds moveDelay;
+    Seconds spawnDelay;
 };
 
 // Sneed has no spawn of his own, so his shredder's is used.
-// vMaNGOS spawns Rhahk'Zor's patrol 45s after the kill, Sneed's (it has one) 4s after and Gilnid's at once. 79373 and 79283 get Sneed's 4s.
+// The delays are vMaNGOS's: 45s after Rhahk'Zor, 4s after Sneed and the next update after Gilnid. 3603 is not in vMaNGOS.
 static constexpr std::array<DeadminesPatrol, 4> DEADMINES_PATROLS =
 {{
-    { RHAHK_ZOR, 79168, 3601, 79244, 45s },
-    { SNEED,     79223, 3602, 79170,  4s },
-    { SNEED,     79223, 3603, 79373,  4s },
-    { GILNID,    79206, 3604, 79283,  4s }
+    { RHAHK_ZOR, 79168, 3601, 45s },
+    { SNEED,     79223, 3602,  4s },
+    { SNEED,     79223, 3603,  4s },
+    { GILNID,    79206, 3604,  1s }
 }};
 
-// No smart_scripts row reacts to a movement inform with this id.
-static constexpr uint32 DEADMINES_PATROL_POINT_ID = 90001;
-
 // The core's instance_deadmines keeps running. The patrols' state is the respawn times the core already saves per instance:
-// a dead boss has one in the future, and so has a killed patrol, which SpawnGroupSpawn() leaves dead.
+// a dead boss has one in the future, and so has a patrol that was killed or still waits for its delay, which SpawnGroupSpawn() leaves out.
 class deadmines_patrols_load : public AllMapScript
 {
 public:
@@ -63,7 +58,7 @@ public:
         {
             if (map->GetCreatureRespawnTime(patrol.bossSpawnId) > now)
                 map->SpawnGroupSpawn(patrol.spawnGroupId);
-            else // clear old respawn times, or the leader spawns dead at the next boss kill and can't be sent
+            else // clear passed respawn times: the map keeps retrying them, which cuts the delay short at the next boss kill
                 map->SpawnGroupDespawn(patrol.spawnGroupId, true);
         }
     }
@@ -84,28 +79,14 @@ public:
             if (patrol.bossEntry != unit->GetEntry())
                 continue;
 
-            unit->GetMap()->SpawnGroupSpawn(patrol.spawnGroupId);
-            SendPatrol(patrol, unit);
-        }
-    }
+            // The map spawns the active group's members when their saved respawn time has passed, also after a restart.
+            Map* map = unit->GetMap();
+            time_t respawnTime = (GameTime::GetGameTime() + patrol.spawnDelay).count();
+            auto const members = sObjectMgr->GetSpawnDataForGroup(patrol.spawnGroupId);
+            for (auto it = members.first; it != members.second; ++it)
+                map->SaveCreatureRespawnTime(it->second->spawnId, respawnTime);
 
-private:
-    static void SendPatrol(DeadminesPatrol const& patrol, Unit* boss)
-    {
-        Position const dest = boss->GetPosition();
-
-        auto range = boss->GetMap()->GetCreatureBySpawnIdStore().equal_range(patrol.leaderSpawnId);
-        for (auto it = range.first; it != range.second; ++it)
-        {
-            Creature* leader = it->second;
-            leader->m_Events.AddEventAtOffset([leader, dest]()
-            {
-                if (!leader->IsAlive() || leader->IsInCombat())
-                    return;
-
-                leader->GetMotionMaster()->MovePoint(DEADMINES_PATROL_POINT_ID, dest);
-                leader->SignalFormationMovement();
-            }, patrol.moveDelay);
+            map->SpawnGroupSpawn(patrol.spawnGroupId);
         }
     }
 };
