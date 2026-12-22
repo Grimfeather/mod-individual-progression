@@ -19,7 +19,9 @@
 #include "ScriptedGossip.h"
 #include "Player.h"
 #include "SpellInfo.h"
+#include "Group.h"
 
+#include "IndividualProgression.h"
 #include "ProgressionSystem.h"
 
 enum TheGreatMasquerade
@@ -54,6 +56,10 @@ enum TheGreatMasquerade
     EVENT_KATRANA_SAY_1 = 7,
     EVENT_CHECK_PLAYER = 67,
     EVENT_CHECK_ONYXIA_GUARDS = 73,
+    EVENT_COLLECT_PARTICIPANTS = 74,
+
+    // gossip_menu_option 12580
+    WINDSOR_OPTION_ENTER_KEEP = 0,
 
     // Speech
     SAY_REGINALD_SHOO_HORSE = 0,
@@ -120,6 +126,19 @@ enum TheGreatMasquerade
 };
 
 Position const AnduinExit = { -8505.770f, 338.312f, 120.886f }; // the door of the hall, 66 yards from his throne spot
+
+float const MasqueradeCreditRange = 60.0f;
+char const* const MasqueradeOverText = "Lady Prestor was unmasked long ago. The march on Stormwind Keep belongs to a time you have left behind.";
+
+bool IsMasqueradeOver(Player* player)
+{
+    return sIndividualProgression->hasPassedProgression(player, PROGRESSION_PRE_TBC);
+}
+
+void WhisperMasqueradeOver(Creature* creature, Player* player)
+{
+    creature->Whisper(MasqueradeOverText, LANG_UNIVERSAL, player);
+}
 
 class DelayedEmoteEvent : public BasicEvent
 {
@@ -300,6 +319,23 @@ public:
         ObjectGuid _playerGUID;
     };
 
+    bool OnGossipHello(Player* player, Creature* me) override
+    {
+        if (!IsMasqueradeOver(player))
+            return false;
+
+        if (!player->GetQuestRewardStatus(QUEST_THE_GREAT_MASQUERADE) &&
+            (player->GetQuestStatus(QUEST_THE_GREAT_MASQUERADE) != QUEST_STATUS_NONE ||
+             player->GetQuestStatus(QUEST_STORMWIND_RENDEZVOUZ) == QUEST_STATUS_COMPLETE ||
+             player->GetQuestRewardStatus(QUEST_STORMWIND_RENDEZVOUZ)))
+            WhisperMasqueradeOver(me, player);
+
+        // Quests only: the database menu holds the start option.
+        player->PrepareQuestMenu(me->GetGUID());
+        SendGossipMenuFor(player, player->GetGossipTextId(me), me);
+        return true;
+    }
+
     bool OnGossipSelect(Player* player, Creature* me, uint32 /*menuId*/, uint32 gossipListId) override
     {
         CloseGossipMenuFor(player);
@@ -361,7 +397,9 @@ public:
             {
                 RestoreKeep();
 
-                me->SetFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_GOSSIP | UNIT_NPC_FLAG_QUESTGIVER);
+                // He stays 10 s more, without his quest and keep option.
+                me->RemoveFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_GOSSIP | UNIT_NPC_FLAG_QUESTGIVER);
+                _waitingAtKeep = false;
 
                 ObjectGuid::LowType guid = GUID_ROWE;
                 if (Creature* rowe = GetCreature(guid))
@@ -443,10 +481,67 @@ public:
 
                 _events.ScheduleEvent(1, 2s);
                 _playerGUID = guid;
+                _participants.insert(guid);
             }
             else if (index == ACTION_START_MASQUERADE)
             {
+                _participants.insert(guid);
+                if (_masqueradeStarted)
+                    return;
+
+                _masqueradeStarted = true;
                 _events.ScheduleEvent(EVENT_REGINALD_SAY_2, 5s);
+                _events.ScheduleEvent(EVENT_COLLECT_PARTICIPANTS, 5s);
+                Talk(SAY_REGINALD_MASQUERADE_1);
+                me->SetWalk(true);
+
+                if (Creature* rowe = me->FindNearestCreature(NPC_SQUIRE_ROWE, 20.0f))
+                    rowe->RemoveFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_GOSSIP | UNIT_NPC_FLAG_QUESTGIVER);
+            }
+        }
+
+        // Only players in the world on his map: hasPassedProgression is false for anyone else.
+        void ForEachParticipant(std::function<void(Player*)> const& worker)
+        {
+            for (ObjectGuid const& guid : _participants)
+                if (Player* player = ObjectAccessor::GetPlayer(*me, guid))
+                    worker(player);
+        }
+
+        // Group members with the quest join and stay, also after the group breaks up.
+        void CollectParticipants()
+        {
+            GuidVector joiners;
+            ForEachParticipant([&](Player* participant)
+            {
+                if (Group* group = participant->GetGroup())
+                    group->DoForAllMembers([&](Player* member)
+                    {
+                        if (member->IsInMap(me) && member->GetQuestStatus(QUEST_THE_GREAT_MASQUERADE) == QUEST_STATUS_INCOMPLETE && !IsMasqueradeOver(member))
+                            joiners.push_back(member->GetGUID());
+                    });
+            });
+            _participants.insert(joiners.begin(), joiners.end());
+        }
+
+        void sGossipSelect(Player* player, uint32 /*menuId*/, uint32 gossipListId) override
+        {
+            CloseGossipMenuFor(player);
+
+            switch (gossipListId)
+            {
+                case WINDSOR_OPTION_ENTER_KEEP:
+                    if (!_waitingAtKeep)
+                        return;
+
+                    _waitingAtKeep = false;
+                    me->m_Events.AddEvent(new DelayedEmoteEvent(me, EMOTE_ONESHOT_POINT), me->m_Events.CalculateTime(1000));
+                    Talk(SAY_REGINALD_MOVE_IN_KEEP);
+                    DoAction(ACTION_START_ESCORT);
+                    me->RemoveFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_GOSSIP);
+                    break;
+                default:
+                    break;
             }
         }
 
@@ -484,7 +579,7 @@ public:
                     _events.ScheduleEvent(3, 1ms);
                     break;
                 case 3:
-                    me->SetFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_GOSSIP | UNIT_NPC_FLAG_QUESTGIVER);
+                    me->SetFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_QUESTGIVER);
                     _events.ScheduleEvent(EVENT_DISMOUNT, 3s);
                     break;
                 case 4:
@@ -563,6 +658,7 @@ public:
                     me->GetMotionMaster()->Clear();
                     me->SetFacingTo(5.41f);
                     me->SetFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_GOSSIP);
+                    _waitingAtKeep = true;
                     break;
                 case 27:
                     _events.ScheduleEvent(47, 1ms);
@@ -700,6 +796,8 @@ public:
                         break;
                     }
                     case 8:
+                        // Others can accept until he sets off.
+                        me->RemoveFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_QUESTGIVER);
                         me->GetMotionMaster()->MovePoint(4, -8997.63f, 486.402f, 96.622f);
                         break;
                     case 9:
@@ -1097,11 +1195,21 @@ public:
                         }
 
                         // Credit, the reset and the despawn run with or without Bolvar. The reset also gives him his faction, flags and emote back.
-                        if (Player* player = ObjectAccessor::FindConnectedPlayer(_playerGUID))
-                            player->GroupEventHappens(QUEST_THE_GREAT_MASQUERADE, me);
+                        CollectParticipants();
+                        ForEachParticipant([this](Player* player)
+                        {
+                            if (player->IsAlive() && player->IsWithinDistInMap(me, MasqueradeCreditRange) &&
+                                player->GetQuestStatus(QUEST_THE_GREAT_MASQUERADE) == QUEST_STATUS_INCOMPLETE)
+                                player->AreaExploredOrEventHappens(QUEST_THE_GREAT_MASQUERADE);
+                        });
 
                         DoAction(ACTION_RESET_MASQUERADE);
                         me->DespawnOrUnsummon(10s);
+                        break;
+                    case EVENT_COLLECT_PARTICIPANTS:
+                        // Party-accept has no script hook, so poll before the starter can leave the group.
+                        CollectParticipants();
+                        _events.ScheduleEvent(EVENT_COLLECT_PARTICIPANTS, 5s);
                         break;
                     case EVENT_CHECK_ONYXIA_GUARDS:
                         CheckOnyxiaGuards();
@@ -1125,37 +1233,35 @@ public:
         GuidVector _onyxiaGuardGUIDs;
         bool _guardsDone = false;
         Optional<uint32> _bolvarEmote;
+        GuidSet _participants;
+        bool _masqueradeStarted = false;
+        bool _waitingAtKeep = false;
     };
-
-    bool OnGossipSelect(Player* player, Creature* me, uint32 /*menuId*/, uint32 gossipListId) override
-    {
-        CloseGossipMenuFor(player);
-        uint32 const action = player->PlayerTalkClass->GetGossipOptionAction(gossipListId);
-
-        if (action == 0)
-        {
-            me->m_Events.AddEvent(new DelayedEmoteEvent(me, EMOTE_ONESHOT_POINT), me->m_Events.CalculateTime(1000));
-            me->AI()->Talk(SAY_REGINALD_MOVE_IN_KEEP);
-            me->AI()->DoAction(ACTION_START_ESCORT);
-            me->RemoveFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_GOSSIP);
-            return true;
-        }
-        return true;
-    }
 
     bool OnQuestAccept(Player* player, Creature* me, Quest const* quest) override
     {
         if (quest->GetQuestId() == QUEST_THE_GREAT_MASQUERADE)
         {
-            me->AI()->SetGUID(player->GetGUID(), ACTION_START_MASQUERADE);
-            me->RemoveFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_GOSSIP | UNIT_NPC_FLAG_QUESTGIVER);
-            me->AI()->Talk(SAY_REGINALD_MASQUERADE_1);
-            me->SetWalk(true);
-
-            if (Creature* rowe = me->FindNearestCreature(NPC_SQUIRE_ROWE, 20.0f))
-                rowe->RemoveFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_GOSSIP | UNIT_NPC_FLAG_QUESTGIVER);
+            if (IsMasqueradeOver(player))
+            {
+                RemoveMasqueradeQuest(player);
+                WhisperMasqueradeOver(me, player);
+            }
+            else
+                me->AI()->SetGUID(player->GetGUID(), ACTION_START_MASQUERADE);
         }
         return false;
+    }
+
+    // As abandoning it from the quest log does.
+    static void RemoveMasqueradeQuest(Player* player)
+    {
+        uint16 const slot = player->FindQuestSlot(QUEST_THE_GREAT_MASQUERADE);
+        player->TakeQuestSourceItem(QUEST_THE_GREAT_MASQUERADE, false);
+        player->AbandonQuest(QUEST_THE_GREAT_MASQUERADE);
+        player->RemoveActiveQuest(QUEST_THE_GREAT_MASQUERADE);
+        if (slot < MAX_QUEST_LOG_SIZE)
+            player->SetQuestSlot(slot, 0);
     }
 
     CreatureAI* GetAI(Creature* creature) const override
