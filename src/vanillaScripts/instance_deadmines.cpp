@@ -60,8 +60,12 @@ public:
         time_t const now = GameTime::GetGameTime().count();
 
         for (DeadminesPatrol const& patrol : DEADMINES_PATROLS)
+        {
             if (map->GetCreatureRespawnTime(patrol.bossSpawnId) > now)
                 map->SpawnGroupSpawn(patrol.spawnGroupId);
+            else // clear old respawn times, or the leader spawns dead at the next boss kill and can't be sent
+                map->SpawnGroupDespawn(patrol.spawnGroupId, true);
+        }
     }
 };
 
