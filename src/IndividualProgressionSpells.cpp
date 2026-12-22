@@ -294,14 +294,19 @@ void IndividualProgression::checkHunterPetSpells(Player* player)
                 }
             }
 
+            // removeSpell instead of unlearnSpell, which also shows an unlearned message in chat
+            bool removed = false;
             for (uint32 id : wipeIds)
             {
-                if (id != keepId && pet->HasSpell(id))
-                    pet->unlearnSpell(id, false, true);
+                if (id != keepId && pet->removeSpell(id, false, true))
+                    removed = true;
             }
 
+            // learnSpell sends the new spell list to the client
             if (keepId && !pet->HasSpell(keepId))
                 pet->learnSpell(keepId);
+            else if (removed)
+                player->PetSpellInitialize();
 
         };
 
@@ -695,14 +700,19 @@ void IndividualProgression::checkWarlockPetSpells(Player* player)
                 }
             }
 
+            // removeSpell instead of unlearnSpell, which also shows an unlearned message in chat
+            bool removed = false;
             for (uint32 id : wipeIds)
             {
-                if (id != keepId && pet->HasSpell(id))
-                    pet->unlearnSpell(id, false, true);
+                if (id != keepId && pet->removeSpell(id, false, true))
+                    removed = true;
             }
 
+            // learnSpell sends the new spell list to the client
             if (keepId && !pet->HasSpell(keepId))
                 pet->learnSpell(keepId);
+            else if (removed)
+                player->PetSpellInitialize();
         };
 
     switch (pet->GetEntry())
@@ -1488,7 +1498,7 @@ private:
             return;
 
         // Pet::LoadPetFromDB calls InitStatsForLevel (-> OnInitStatsForLevel), then Map::AddToMap -> Pet::AddToWorld (-> OnPetAddToWorld).
-        // Without this guard two DelayedPetSpellChecks get queued and the spell check runs twice, producing doubled unlearn/learn chat messages.
+        // Without this guard two DelayedPetSpellChecks get queued and the spell check runs twice, producing doubled learn chat messages.
         PendingPetSpellCheck* pending = pet->CustomData.GetDefault<PendingPetSpellCheck>(PENDING_CHECK_KEY);
         if (pending->pending)
             return;
