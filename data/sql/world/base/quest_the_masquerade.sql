@@ -76,7 +76,14 @@ UPDATE `creature_template` SET `gossip_menu_id` = 12580, `npcflag` = `npcflag` |
 
 DELETE FROM `gossip_menu_option` WHERE `MenuID` = 12580;
 INSERT INTO `gossip_menu_option` (`MenuID`, `OptionID`, `OptionIcon`, `OptionText`, `OptionBroadcastTextId`, `OptionType`, `OptionNpcFlag`, `ActionMenuID`, `ActionPoiID`, `BoxCoded`, `BoxMoney`, `BoxText`, `BoxBroadcastTextId`) VALUES
-(12580, 0, 0, 'I am ready, as are my forces. Let us end this masquerade!', 8256, 1, 1, 0, 0, 0, 0, '', 0);
+(12580, 0, 0, 'I am ready, as are my forces. Let us end this masquerade!', 8256, 1, 1, 0, 0, 0, 0, '', 0),
+(12580, 1, 0, 'I still stand with you, Marshal. Let us march on Stormwind Keep.', 0, 1, 2, 0, 0, 0, 0, '', 0);
+
+-- Restarts the event at the bridge for a player who still has the quest.
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 15 AND `SourceGroup` = 12580 AND `SourceEntry` = 1;
+INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `NegativeCondition`, `ErrorType`, `ErrorTextId`, `ScriptName`, `Comment`) VALUES
+(15, 12580, 1, 0, 0, 9, 0, 6403, 0, 0, 0, 0, 0, '', 'Reginald Windsor - Restart requires The Great Masquerade taken'),
+(15, 12580, 1, 0, 0, 8, 0, 66008, 0, 0, 1, 0, 0, '', 'Reginald Windsor - Restart requires progression before TBC');
 
 SET @ENTRY := 12580;
 DELETE FROM `creature_text` WHERE `CreatureID` = @ENTRY;

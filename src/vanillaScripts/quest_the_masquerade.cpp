@@ -54,12 +54,13 @@ enum TheGreatMasquerade
     EVENT_END_INTRO = 5,
     EVENT_REGINALD_SAY_2 = 6,
     EVENT_KATRANA_SAY_1 = 7,
-    EVENT_CHECK_PLAYER = 67,
+    EVENT_CHECK_PRESENCE = 67,
     EVENT_CHECK_ONYXIA_GUARDS = 73,
-    EVENT_COLLECT_PARTICIPANTS = 74,
+    EVENT_WAIT_LIMIT = 74,
 
     // gossip_menu_option 12580
     WINDSOR_OPTION_ENTER_KEEP = 0,
+    WINDSOR_OPTION_RESTART = 1,
 
     // Speech
     SAY_REGINALD_SHOO_HORSE = 0,
@@ -114,6 +115,7 @@ enum TheGreatMasquerade
     SAY_JONATHAN_TO_REGINALD_4 = 8,
 
     GUID_PRESTOR = 500800,
+    GUID_BOLVAR = 500801,
     GUID_REGINALD = 86900,
     GUID_ROWE = 79862,
 
@@ -128,6 +130,10 @@ enum TheGreatMasquerade
 Position const AnduinExit = { -8505.770f, 338.312f, 120.886f }; // the door of the hall, 66 yards from his throne spot
 
 float const MasqueradeCreditRange = 60.0f;
+float const MasqueradePresenceRange = 100.0f;
+Milliseconds const MasqueradePresenceInterval = 5s;
+Milliseconds const MasqueradeAbsenceLimit = 60s;
+Milliseconds const MasqueradeWaitLimit = 300s; // at the bridge and at the keep
 char const* const MasqueradeOverText = "Lady Prestor was unmasked long ago. The march on Stormwind Keep belongs to a time you have left behind.";
 
 bool IsMasqueradeOver(Player* player)
@@ -393,28 +399,6 @@ public:
 
         void DoAction(int32 actionId) override
         {
-            if (actionId == ACTION_RESET_MASQUERADE)
-            {
-                RestoreKeep();
-
-                // He stays 10 s more, without his quest and keep option.
-                me->RemoveFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_GOSSIP | UNIT_NPC_FLAG_QUESTGIVER);
-                _waitingAtKeep = false;
-
-                ObjectGuid::LowType guid = GUID_ROWE;
-                if (Creature* rowe = GetCreature(guid))
-                {
-                    me->GetMap()->LoadGrid(-9042.23f, 434.24f);
-                    rowe->SetFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_GOSSIP | UNIT_NPC_FLAG_QUESTGIVER);
-                }
-
-                guid = GUID_PRESTOR;
-                if (Creature* prestor = GetCreature(guid))
-                {
-                    prestor->SetFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_GOSSIP | UNIT_NPC_FLAG_QUESTGIVER);
-                }
-            }
-
             if (actionId == ACTION_START_ESCORT)
                 _events.ScheduleEvent(46, 3s);
 
@@ -437,6 +421,72 @@ public:
             _events.ScheduleEvent(68, 3s);
         }
 
+        // Safe from any step, and a second time. Nothing of the scene runs after it, and it gives no credit.
+        void ResetScene()
+        {
+            _sceneOver = true;
+
+            // Movement first: ending a reached point still calls MovementInform, which schedules the next step.
+            me->GetMotionMaster()->Clear();
+            me->StopMoving();
+            _events.Reset();
+
+            // He lingers a moment, without his quest and gossip options.
+            me->RemoveFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_GOSSIP | UNIT_NPC_FLAG_QUESTGIVER);
+            _waitingAtKeep = false;
+            _canGreet = false;
+
+            RestoreKeep();
+            Summons.DespawnAll();
+
+            // Set only while event 23 has not yet scheduled his way home.
+            if (Creature* jonathan = ObjectAccessor::GetCreature(*me, _marcusGUID))
+                DelayedResetEvent(jonathan).Execute(0, 0);
+            _marcusGUID.Clear();
+
+            me->GetMap()->LoadGrid(-9042.23f, 434.24f);
+            if (Creature* rowe = GetCreature(GUID_ROWE))
+                rowe->SetFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_GOSSIP | UNIT_NPC_FLAG_QUESTGIVER);
+
+            Creature* katrana = GetCreature(GUID_PRESTOR);
+            if (katrana && katrana->IsAlive() && katrana->GetEntry() == NPC_KATRANA_PRESTOR)
+                katrana->SetFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_GOSSIP | UNIT_NPC_FLAG_QUESTGIVER);
+        }
+
+        void AbortScene()
+        {
+            ResetScene();
+            RestoreKatrana();
+            me->DespawnOrUnsummon(2s);
+        }
+
+        // A dead Windsor gets no UpdateAI, so nothing else would reset the event.
+        void JustDied(Unit* /*killer*/) override
+        {
+            if (!_sceneOver)
+                AbortScene();
+        }
+
+        // Abort only: after a finished scene she respawns on her own.
+        void RestoreKatrana()
+        {
+            me->GetMap()->LoadGrid(-8435.0f, 335.56f);
+            Creature* katrana = GetCreature(GUID_PRESTOR);
+            if (katrana && katrana->IsAlive() && katrana->GetEntry() == NPC_KATRANA_PRESTOR)
+                return;
+
+            // Onyxia's pending despawn would take her away again after the respawn.
+            if (katrana)
+                katrana->m_Events.KillAllEvents(false);
+
+            if (katrana && katrana->IsAlive())
+                DelayedResetEvent(katrana).Execute(0, 0);
+            else if (katrana && katrana->IsRespawnCompatibilityMode())
+                katrana->Respawn(true);
+            else
+                me->GetMap()->ForceCreatureRespawn(GUID_PRESTOR);
+        }
+
         // Puts the keep back as it was before the scene: living Onyxia guards are Royal Guards again and Bolvar is himself.
         // Dead guards respawn as 1756 from their spawn data.
         void RestoreKeep()
@@ -454,19 +504,23 @@ public:
             _onyxiaGuardGUIDs.clear();
             _guardsDone = true; // stops the poll, so a reset cannot restart the ending
 
-            // The emote is only known once the scene has touched him (event 59).
-            if (_bolvarEmote)
+            // By spawn id: he can chase a guard far from Windsor. The emote is saved only once the scene has touched him.
+            Creature* bolvar = GetCreature(GUID_BOLVAR);
+            if (_bolvarEmote && bolvar && bolvar->IsAlive())
             {
-                if (Creature* bolvar = me->FindNearestCreature(NPC_BOLVAR, 20.0f))
-                {
-                    uint32 npcFlags, unitFlags, dynamicFlags;
-                    ObjectMgr::ChooseCreatureFlags(bolvar->GetCreatureTemplate(), npcFlags, unitFlags, dynamicFlags, bolvar->GetCreatureData());
-                    bolvar->SetFaction(bolvar->GetCreatureTemplate()->faction);
-                    bolvar->ReplaceAllNpcFlags(NPCFlags(npcFlags));
-                    bolvar->SetUInt32Value(UNIT_NPC_EMOTESTATE, *_bolvarEmote);
-                }
-                _bolvarEmote.reset();
+                bolvar->CombatStop(true);
+
+                uint32 npcFlags, unitFlags, dynamicFlags;
+                ObjectMgr::ChooseCreatureFlags(bolvar->GetCreatureTemplate(), npcFlags, unitFlags, dynamicFlags, bolvar->GetCreatureData());
+                bolvar->SetFaction(bolvar->GetCreatureTemplate()->faction);
+                bolvar->ReplaceAllNpcFlags(NPCFlags(npcFlags));
+                bolvar->SetUInt32Value(UNIT_NPC_EMOTESTATE, *_bolvarEmote);
+                bolvar->SetStandState(UNIT_STAND_STATE_STAND);
+                bolvar->SetSpeed(MOVE_WALK, 1.0f);
+                bolvar->SetWalk(true);
+                bolvar->GetMotionMaster()->MoveTargetedHome();
             }
+            _bolvarEmote.reset();
         }
 
         void SetGUID(ObjectGuid const& guid, int32 index) override
@@ -480,6 +534,7 @@ public:
                 }
 
                 _events.ScheduleEvent(1, 2s);
+                _events.ScheduleEvent(EVENT_CHECK_PRESENCE, MasqueradePresenceInterval);
                 _playerGUID = guid;
                 _participants.insert(guid);
             }
@@ -490,8 +545,8 @@ public:
                     return;
 
                 _masqueradeStarted = true;
+                _events.CancelEvent(EVENT_WAIT_LIMIT);
                 _events.ScheduleEvent(EVENT_REGINALD_SAY_2, 5s);
-                _events.ScheduleEvent(EVENT_COLLECT_PARTICIPANTS, 5s);
                 Talk(SAY_REGINALD_MASQUERADE_1);
                 me->SetWalk(true);
 
@@ -508,6 +563,42 @@ public:
                     worker(player);
         }
 
+        // Before the start, a partner who has yet to accept 6403 counts too.
+        bool IsOnMasquerade(Player* player) const
+        {
+            if (IsMasqueradeOver(player))
+                return false;
+
+            QuestStatus const status = player->GetQuestStatus(QUEST_THE_GREAT_MASQUERADE);
+            if (status == QUEST_STATUS_INCOMPLETE || status == QUEST_STATUS_COMPLETE)
+                return true;
+
+            return !_masqueradeStarted &&
+                (player->GetQuestStatus(QUEST_STORMWIND_RENDEZVOUZ) == QUEST_STATUS_COMPLETE || player->GetQuestRewardStatus(QUEST_STORMWIND_RENDEZVOUZ));
+        }
+
+        bool IsFightingOnyxiaGuard(Player* player)
+        {
+            for (ObjectGuid const& guid : _onyxiaGuardGUIDs)
+                if (Creature* guard = ObjectAccessor::GetCreature(*me, guid))
+                    if (guard->IsAlive() && guard->GetEntry() == NPC_ONYXIA_GUARD && player->IsInCombatWith(guard))
+                        return true;
+
+            return false;
+        }
+
+        bool IsAnyParticipantPresent()
+        {
+            bool present = false;
+            ForEachParticipant([&](Player* player)
+            {
+                if (player->IsAlive() && IsOnMasquerade(player) &&
+                    (player->IsWithinDistInMap(me, MasqueradePresenceRange) || IsFightingOnyxiaGuard(player)))
+                    present = true;
+            });
+            return present;
+        }
+
         // Group members with the quest join and stay, also after the group breaks up.
         void CollectParticipants()
         {
@@ -517,7 +608,7 @@ public:
                 if (Group* group = participant->GetGroup())
                     group->DoForAllMembers([&](Player* member)
                     {
-                        if (member->IsInMap(me) && member->GetQuestStatus(QUEST_THE_GREAT_MASQUERADE) == QUEST_STATUS_INCOMPLETE && !IsMasqueradeOver(member))
+                        if (member->IsInMap(me) && IsOnMasquerade(member))
                             joiners.push_back(member->GetGUID());
                     });
             });
@@ -535,10 +626,18 @@ public:
                         return;
 
                     _waitingAtKeep = false;
+                    _events.CancelEvent(EVENT_WAIT_LIMIT);
                     me->m_Events.AddEvent(new DelayedEmoteEvent(me, EMOTE_ONESHOT_POINT), me->m_Events.CalculateTime(1000));
                     Talk(SAY_REGINALD_MOVE_IN_KEEP);
                     DoAction(ACTION_START_ESCORT);
                     me->RemoveFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_GOSSIP);
+                    break;
+                case WINDSOR_OPTION_RESTART:
+                    // A menu opened earlier can be sent later.
+                    if (!me->HasNpcFlag(UNIT_NPC_FLAG_QUESTGIVER) || player->GetQuestStatus(QUEST_THE_GREAT_MASQUERADE) != QUEST_STATUS_INCOMPLETE || IsMasqueradeOver(player))
+                        return;
+
+                    SetGUID(player->GetGUID(), ACTION_START_MASQUERADE);
                     break;
                 default:
                     break;
@@ -581,6 +680,7 @@ public:
                 case 3:
                     me->SetFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_QUESTGIVER);
                     _events.ScheduleEvent(EVENT_DISMOUNT, 3s);
+                    _events.ScheduleEvent(EVENT_WAIT_LIMIT, MasqueradeWaitLimit);
                     break;
                 case 4:
                     _events.ScheduleEvent(9, 1ms);
@@ -653,7 +753,7 @@ public:
                 case 26: // Keep gossip
                     // The keep's guards stay at their posts, so they are there when Onyxia is revealed.
                     _canGreet = false;
-                    _events.ScheduleEvent(EVENT_CHECK_PLAYER, 300s);
+                    _events.ScheduleEvent(EVENT_WAIT_LIMIT, MasqueradeWaitLimit);
                     Talk(SAY_REGINALD_BEFORE_KEEP);
                     me->GetMotionMaster()->Clear();
                     me->SetFacingTo(5.41f);
@@ -710,6 +810,16 @@ public:
             return nullptr;
         };
 
+        // For the steps that move him: the first to find him saves the emote state RestoreKeep puts back.
+        Creature* FindSceneBolvar()
+        {
+            Creature* bolvar = me->FindNearestCreature(NPC_BOLVAR, 20.0f);
+            if (bolvar && !_bolvarEmote)
+                _bolvarEmote = bolvar->GetUInt32Value(UNIT_NPC_EMOTESTATE);
+
+            return bolvar;
+        }
+
         void UpdateAI(uint32 diff) override
         {
             _events.Update(diff);
@@ -742,7 +852,6 @@ public:
                         _events.ScheduleEvent(EVENT_END_INTRO, 3s);
                         break;
                     case EVENT_END_INTRO:
-                        _events.ScheduleEvent(EVENT_CHECK_PLAYER, 300s);
                         me->SetFacingTo(3.760818f);
                         me->SetFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_QUESTGIVER);
                         if (Player* player = ObjectAccessor::FindConnectedPlayer(_playerGUID))
@@ -917,6 +1026,7 @@ public:
                             me->SetFacingToObject(jonathan);
                             Talk(SAY_REGINALD_TO_MARCUS_5);
                             jonathan->m_Events.AddEvent(new DelayedResetEvent(jonathan), jonathan->m_Events.CalculateTime(60000));
+                            _marcusGUID.Clear();
                         }
                         _events.ScheduleEvent(24, 4s);
                         break;
@@ -1051,7 +1161,7 @@ public:
                             katrana->AI()->Talk(SAY_ONYXIA_CURIOUS);
                         }
 
-                        if (Creature* bolvar = me->FindNearestCreature(NPC_BOLVAR, 20.0f))
+                        if (Creature* bolvar = FindSceneBolvar())
                         {
                             bolvar->SetWalk(true);
                             bolvar->AI()->Talk(EMOTE_BOLVAR_GASP);
@@ -1062,7 +1172,7 @@ public:
                         break;
                     case 58:
                         if (Creature* onyxia = me->FindNearestCreature(NPC_LADY_ONYXIA, 20.0f))
-                            if (Creature* bolvar = me->FindNearestCreature(NPC_BOLVAR, 20.0f))
+                            if (Creature* bolvar = FindSceneBolvar())
                             {
                                 bolvar->GetMotionMaster()->Clear();
                                 bolvar->SetFacingToObject(onyxia);
@@ -1071,9 +1181,8 @@ public:
                             }
                         break;
                     case 59:
-                        if (Creature* bolvar = me->FindNearestCreature(NPC_BOLVAR, 20.0f))
+                        if (Creature* bolvar = FindSceneBolvar())
                         {
-                            _bolvarEmote = bolvar->GetUInt32Value(UNIT_NPC_EMOTESTATE);
                             bolvar->SetFaction(11);
                             bolvar->RemoveFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_GOSSIP | UNIT_NPC_FLAG_QUESTGIVER);
                             bolvar->AI()->Talk(SAY_BOLVAR_TO_ANDUINN);
@@ -1114,7 +1223,6 @@ public:
                             }
                         }
 
-                        _events.ScheduleEvent(EVENT_CHECK_ONYXIA_GUARDS, 1s);
                         _events.ScheduleEvent(61, 5s);
                         _events.ScheduleEvent(66, 6s);
                         break;
@@ -1135,6 +1243,8 @@ public:
                             onyxia->CastSpell(onyxia, 20466, true);
                             onyxia->DespawnOrUnsummon(2s);
                         }
+                        // Not before she is on her way: the ending resets the events, and her exit is one of them.
+                        _events.ScheduleEvent(EVENT_CHECK_ONYXIA_GUARDS, 500ms);
                         break;
                     case 64:
                         Talk(SAY_REGINALD_MASQUERADE_OVER);
@@ -1152,15 +1262,20 @@ public:
                         if (Creature* onyxia = me->FindNearestCreature(NPC_LADY_ONYXIA, 20.0f))
                             onyxia->AI()->DoCastAOE(SPELL_WINDSOR_DEATH, true);
                         break;
-                    case EVENT_CHECK_PLAYER:
-                        if (!ObjectAccessor::FindPlayer(_playerGUID))
-                        {
-                            DoAction(ACTION_RESET_MASQUERADE);
-                            me->DespawnOrUnsummon(10s);
-                        }
+                    case EVENT_CHECK_PRESENCE:
+                        // Party-accept has no script hook, so poll before the starter can leave the group.
+                        CollectParticipants();
+                        _absentFor = IsAnyParticipantPresent() ? 0ms : _absentFor + MasqueradePresenceInterval;
+                        if (_absentFor >= MasqueradeAbsenceLimit)
+                            AbortScene();
+                        else
+                            _events.ScheduleEvent(EVENT_CHECK_PRESENCE, MasqueradePresenceInterval);
+                        break;
+                    case EVENT_WAIT_LIMIT:
+                        AbortScene();
                         break;
                     case 68:
-                        if (Creature* bolvar = me->FindNearestCreature(NPC_BOLVAR, 20.0f))
+                        if (Creature* bolvar = FindSceneBolvar())
                         {
                             bolvar->SetUInt32Value(UNIT_NPC_EMOTESTATE, 0);
                             bolvar->GetMotionMaster()->Clear();
@@ -1186,16 +1301,16 @@ public:
                         _events.ScheduleEvent(72, 5s);
                         break;
                     case 72:
-                        if (Creature* bolvar = me->FindNearestCreature(NPC_BOLVAR, 20.0f))
+                        // Credit, the reset and the despawn run with or without Bolvar.
+                        CollectParticipants();
+
+                        // A reset would end the presence poll and leave Onyxia in Lady Prestor's place.
+                        if (!IsAnyParticipantPresent())
                         {
-                            bolvar->SetStandState(UNIT_STAND_STATE_STAND);
-                            bolvar->SetSpeed(MOVE_WALK, 1.0f);
-                            bolvar->SetWalk(true);
-                            bolvar->GetMotionMaster()->MoveTargetedHome();
+                            AbortScene();
+                            break;
                         }
 
-                        // Credit, the reset and the despawn run with or without Bolvar. The reset also gives him his faction, flags and emote back.
-                        CollectParticipants();
                         ForEachParticipant([this](Player* player)
                         {
                             if (player->IsAlive() && player->IsWithinDistInMap(me, MasqueradeCreditRange) &&
@@ -1203,18 +1318,13 @@ public:
                                 player->AreaExploredOrEventHappens(QUEST_THE_GREAT_MASQUERADE);
                         });
 
-                        DoAction(ACTION_RESET_MASQUERADE);
+                        ResetScene();
                         me->DespawnOrUnsummon(10s);
-                        break;
-                    case EVENT_COLLECT_PARTICIPANTS:
-                        // Party-accept has no script hook, so poll before the starter can leave the group.
-                        CollectParticipants();
-                        _events.ScheduleEvent(EVENT_COLLECT_PARTICIPANTS, 5s);
                         break;
                     case EVENT_CHECK_ONYXIA_GUARDS:
                         CheckOnyxiaGuards();
                         if (!_guardsDone)
-                            _events.ScheduleEvent(EVENT_CHECK_ONYXIA_GUARDS, 1s);
+                            _events.ScheduleEvent(EVENT_CHECK_ONYXIA_GUARDS, 500ms);
                         break;
                     default:
                         break;
@@ -1236,6 +1346,8 @@ public:
         GuidSet _participants;
         bool _masqueradeStarted = false;
         bool _waitingAtKeep = false;
+        bool _sceneOver = false;
+        Milliseconds _absentFor = 0ms;
     };
 
     bool OnQuestAccept(Player* player, Creature* me, Quest const* quest) override
