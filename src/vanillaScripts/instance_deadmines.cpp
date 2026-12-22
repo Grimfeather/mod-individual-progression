@@ -18,6 +18,7 @@
 #include "IndividualProgression.h"
 #include "AllMapScript.h"
 #include "Creature.h"
+#include "GameTime.h"
 #include "Map.h"
 #include "MotionMaster.h"
 #include "UnitScript.h"
@@ -28,7 +29,7 @@ struct DeadminesPatrol
     ObjectGuid::LowType bossSpawnId;
     uint32 spawnGroupId; // manual spawn group, see dungeon_deadmines.sql
     ObjectGuid::LowType leaderSpawnId;
-    Milliseconds walkDelay;
+    Milliseconds moveDelay;
 };
 
 // Sneed has no spawn of his own, so his shredder's is used.
@@ -45,7 +46,7 @@ static constexpr std::array<DeadminesPatrol, 4> DEADMINES_PATROLS =
 static constexpr uint32 DEADMINES_PATROL_POINT_ID = 90001;
 
 // The core's instance_deadmines keeps running. The patrols' state is the respawn times the core already saves per instance:
-// a dead boss has one, and so has a killed patrol, which SpawnGroupSpawn() leaves dead.
+// a dead boss has one in the future, and so has a killed patrol, which SpawnGroupSpawn() leaves dead.
 class deadmines_patrols_load : public AllMapScript
 {
 public:
@@ -56,8 +57,10 @@ public:
         if (!sIndividualProgression->enabled || map->GetId() != MAP_DEADMINES)
             return;
 
+        time_t const now = GameTime::GetGameTime().count();
+
         for (DeadminesPatrol const& patrol : DEADMINES_PATROLS)
-            if (map->GetCreatureRespawnTime(patrol.bossSpawnId))
+            if (map->GetCreatureRespawnTime(patrol.bossSpawnId) > now)
                 map->SpawnGroupSpawn(patrol.spawnGroupId);
     }
 };
@@ -98,7 +101,7 @@ private:
 
                 leader->GetMotionMaster()->MovePoint(DEADMINES_PATROL_POINT_ID, dest);
                 leader->SignalFormationMovement();
-            }, patrol.walkDelay);
+            }, patrol.moveDelay);
         }
     }
 };
