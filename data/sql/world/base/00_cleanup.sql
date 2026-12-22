@@ -589,3 +589,7 @@ INSERT INTO `creature_addon` (`guid`, `path_id`, `mount`, `bytes1`, `bytes2`, `e
 (133905, 1339050, 0, 0, 0, 0, 0, ''),
 (133906, 1339060, 0, 0, 0, 0, 0, ''),
 (133907, 1339070, 0, 0, 0, 0, 0, '');
+
+-- Marshal Windsor: older versions of quest_the_masquerade.sql set CREATURE_FLAG_EXTRA_IGNORE_PATHFINDING (536870912) on him,
+-- which made him walk in straight lines below the floor; remove it
+UPDATE `creature_template` SET `flags_extra` = `flags_extra` & ~536870912 WHERE `entry` = 12580;
