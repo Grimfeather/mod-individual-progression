@@ -31,12 +31,11 @@ struct DeadminesPatrol
 };
 
 // Sneed has no spawn of his own, so his shredder's is used.
-// The delays are vMaNGOS's: 45s after Rhahk'Zor, 4s after Sneed and the next update after Gilnid. 3603 is not in vMaNGOS.
-static constexpr std::array<DeadminesPatrol, 4> DEADMINES_PATROLS =
+// The delays are vMaNGOS's: 45s after Rhahk'Zor, 4s after Sneed and the next update after Gilnid.
+static constexpr std::array<DeadminesPatrol, 3> DEADMINES_PATROLS =
 {{
     { RHAHK_ZOR, 79168, 3601, 45s },
     { SNEED,     79223, 3602,  4s },
-    { SNEED,     79223, 3603,  4s },
     { GILNID,    79206, 3604,  1s }
 }};
 
