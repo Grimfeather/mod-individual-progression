@@ -16,7 +16,7 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (12458, 0, 0, 0, 1, 0, 100, 0, 15000, 35000, 15000, 35000, 0, 0, 11, 22458, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0,  'Blackwing Taskmaster - Out of Combat - Cast Healing Circle'),
 (12458, 0, 1, 0, 0, 0, 100, 0, 5000, 8000, 4000, 7000, 0, 0, 11, 17289, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0,      'Blackwing Taskmaster - In Combat - Cast Shadow Shock'),
 (12459, 0, 0, 0, 0, 0, 90, 0, 5000, 5000, 5000, 7000, 0, 0, 11, 19717, 0, 0, 0, 0, 0, 5, 40, 0, 0, 0, 0, 0, 0, 0,      'Blackwing Warlock - In Combat - Cast Rain of Fire'),
-(12459, 0, 1, 0, 0, 0, 90, 0, 6000, 6000, 3000, 7000, 0, 0, 11, 22336, 64, 0, 0, 0, 0, 5, 40, 0, 0, 0, 0, 0, 0, 0,     'Blackwing Warlock - In Combat - Cast Shadow Bolt'),
+(12459, 0, 1, 0, 0, 0, 90, 0, 6000, 6000, 3000, 7000, 0, 0, 11, 22336, 0, 0, 0, 0, 0, 5, 40, 0, 0, 0, 0, 0, 0, 0,      'Blackwing Warlock - In Combat - Cast Shadow Bolt'),
 (12459, 0, 2, 0, 0, 0, 100, 0, 30000, 45000, 30000, 45000, 0, 0, 11, 22372, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0,  'Blackwing Warlock - In Combat - Cast Demon Portal'),
 (12459, 0, 3, 0, 6, 0, 100, 512, 0, 0, 0, 0, 0, 0, 41, 0, 0, 0, 0, 0, 0, 11, 14081, 10, 0, 0, 0, 0, 0, 0,              'Blackwing Warlock - On Just Died - Despawn Instant'),
 (12459, 0, 4, 0, 7, 0, 100, 512, 0, 0, 0, 0, 0, 0, 41, 0, 0, 0, 0, 0, 0, 9, 14081, 0, 10, 1, 0, 0, 0, 0,               'Blackwing Warlock - On Evade - Despawn Instant'),
@@ -36,7 +36,7 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (12467, 0, 2, 0, 0, 0, 80, 0, 20000, 20000, 20000, 20000, 0, 0, 11, 22438, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0,   'Death Talon Captain - In Combat - Cast Mark of Detonation'),
 (12468, 0, 0, 0, 4, 0, 100, 0, 0, 0, 0, 0, 0, 0, 11, 22442, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0,                  'Death Talon Hatcher - On Aggro - Cast Growing Flames'),
 (12468, 0, 1, 0, 0, 0, 100, 0, 6000, 10000, 6000, 10000, 0, 0, 11, 22275, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0,    'Death Talon Hatcher - In Combat - Cast Flamestrike'),
-(13996, 0, 0, 0, 0, 0, 75, 0, 2000, 2000, 2000, 6000, 0, 0, 11, 22334, 64, 0, 0, 0, 0, 5, 30, 0, 0, 0, 0, 0, 0, 0,     'Blackwing Technician - In Combat - Cast Bomb'),
+(13996, 0, 0, 0, 0, 0, 75, 0, 2000, 2000, 2000, 6000, 0, 0, 11, 22334, 0, 0, 0, 0, 0, 5, 30, 0, 0, 0, 0, 0, 0, 0,      'Blackwing Technician - In Combat - Cast Bomb'),
 (13996, 0, 1, 0, 0, 0, 85, 0, 2000, 2000, 8000, 8000, 0, 0, 11, 22335, 0, 0, 0, 0, 0, 21, 5, 0, 0, 0, 0, 0, 0, 0,      'Blackwing Technician - Within 0-5 Range - Cast Bottle of Poison'),
 (13996, 0, 2, 0, 11, 0, 100, 0, 0, 0, 0, 0, 0, 0, 20, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0,                     'Blackwing Technician - On Respawn - Disable Auto Attack');
 
