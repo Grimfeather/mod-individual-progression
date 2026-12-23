@@ -46,9 +46,7 @@ enum TheGreatMasquerade
     NPC_LADY_ONYXIA = 12756,
 
     ACTION_START_ESCORT = 0,
-    ACTION_RESET_MASQUERADE = 2,
     ACTION_START_MASQUERADE = 3,
-    ACTION_INCREASE_DEATH_COUNTER = 4,
 
     EVENT_DISMOUNT = 4,
     EVENT_END_INTRO = 5,
@@ -116,12 +114,10 @@ enum TheGreatMasquerade
 
     GUID_PRESTOR = 500800,
     GUID_BOLVAR = 500801,
-    GUID_REGINALD = 86900,
+    // GUID_REGINALD = 86900, // AzerothCore removed this spawn
     GUID_ROWE = 79862,
 
     SUMMON_GROUP_ROYAL_GUARDS = 0,
-
-    DATA_GUARD_INDEX = 1,
 
     SPELL_WINDSOR_READ = 20358,
     SPELL_WINDSOR_DEATH = 20465
@@ -241,12 +237,6 @@ public:
     struct npc_squire_roweAI : public ScriptedAI
     {
         npc_squire_roweAI(Creature* creature) : ScriptedAI(creature) { }
-
-        void DoAction(int32 actionId) override
-        {
-            if (actionId == ACTION_RESET_MASQUERADE)
-                me->SetFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_GOSSIP | UNIT_NPC_FLAG_QUESTGIVER);
-        }
 
         void SetGUID(ObjectGuid const& guid, int32 index) override
         {
@@ -371,6 +361,27 @@ Position const GuardsPos[] =
                 { -8961.080f, 503.828f, 96.593f, 3.465f }
         };
 
+// Windsor's gate guards only, the city's Royal Guards keep their core AI.
+struct npc_stormwind_gate_guardAI : public ScriptedAI
+{
+    npc_stormwind_gate_guardAI(Creature* creature) : ScriptedAI(creature) { }
+
+    void MovementInform(uint32 type, uint32 point) override
+    {
+        if (type != POINT_MOTION_TYPE)
+            return;
+
+        me->GetMotionMaster()->Clear();
+
+        if (point == 1)
+            me->SetFacingTo(2.234f);
+        else if (point == 2)
+            me->SetFacingTo(5.375f);
+
+        me->SetStandState(UNIT_STAND_STATE_KNEEL);
+    }
+};
+
 class npc_reginald_windsor : public CreatureScript
 {
 public:
@@ -383,27 +394,25 @@ public:
             _canGreet = false;
         }
 
-        bool CanBeSeen(Player const* player) override
-        {
-            // Hide the Reginald patrolling stormwind... he uses the same creature entry... unfortunately.
-            if ((player->GetQuestStatus(QUEST_STORMWIND_RENDEZVOUZ) == QUEST_STATUS_COMPLETE) || (player->GetQuestStatus(QUEST_THE_GREAT_MASQUERADE) == QUEST_STATUS_INCOMPLETE))
-            {
-                if (me->GetSpawnId() == 86900)
-                {
-                    return false;
-                }
-            }
-
-            return true;
-        }
+        // Nothing to hide: AzerothCore removed spawn 86900, the Reginald who patrolled Stormwind.
+        // bool CanBeSeen(Player const* player) override
+        // {
+        //     // Hide the Reginald patrolling stormwind... he uses the same creature entry... unfortunately.
+        //     if ((player->GetQuestStatus(QUEST_STORMWIND_RENDEZVOUZ) == QUEST_STATUS_COMPLETE) || (player->GetQuestStatus(QUEST_THE_GREAT_MASQUERADE) == QUEST_STATUS_INCOMPLETE))
+        //     {
+        //         if (me->GetSpawnId() == 86900)
+        //         {
+        //             return false;
+        //         }
+        //     }
+        //
+        //     return true;
+        // }
 
         void DoAction(int32 actionId) override
         {
             if (actionId == ACTION_START_ESCORT)
                 _events.ScheduleEvent(46, 3s);
-
-            if (actionId == ACTION_INCREASE_DEATH_COUNTER)
-                CheckOnyxiaGuards();
         }
 
         // The guards are database spawns, not Windsor's summons, so SummonedCreatureDies never fires for them: count from the list.
@@ -865,23 +874,27 @@ public:
                         break;
                     case EVENT_KATRANA_SAY_1:
                     {
+                        // Her grid has to be loaded for the lookup to find her.
+                        me->GetMap()->LoadGrid(-8435.00f, 335.55f);
+
                         ObjectGuid::LowType guid = GUID_PRESTOR;
                         if (Creature* katrana = GetCreature(guid))
                         {
                             if (!katrana->IsAlive())
                                 katrana->Respawn(true);
 
-                            me->GetMap()->LoadGrid(8435.00f, 335.55f);
+                            // me->GetMap()->LoadGrid(8435.00f, 335.55f);
                             katrana->AI()->Talk(SAY_KATRANA_1);
                         }
 
-                        guid = GUID_REGINALD;
-
-                        if (Creature* reginald = GetCreature(guid))
-                        {
-                            reginald->DespawnOrUnsummon();
-                            reginald->SetRespawnTime(30 * 60);
-                        }
+                        // AzerothCore removed spawn 86900, so there is no copy of him to despawn.
+                        // guid = GUID_REGINALD;
+                        //
+                        // if (Creature* reginald = GetCreature(guid))
+                        // {
+                        //     reginald->DespawnOrUnsummon();
+                        //     reginald->SetRespawnTime(30 * 60);
+                        // }
 
                         if (Creature* jonathan = me->FindNearestCreature(NPC_JONATHAN, 200.0f))
                         {
@@ -895,7 +908,7 @@ public:
                                 if (Creature* guard = me->SummonCreature(NPC_ROYAL_GUARD, GuardsPos[counter]))
                                 {
                                     _guardsGUID[counter] = guard->GetGUID();
-                                    guard->AI()->SetData(DATA_GUARD_INDEX, 1);
+                                    guard->AIM_Initialize(new npc_stormwind_gate_guardAI(guard));
                                     _swGuardsSaluted.insert(guard->GetGUID());
                                 }
                             }
@@ -1214,8 +1227,7 @@ public:
                                 if (!itr->IsAlive())
                                     itr->Respawn(true);
 
-                                itr->UpdateEntry(NPC_ONYXIA_GUARD, nullptr);
-                                itr->AI()->SetGUID(me->GetGUID());
+                                itr->UpdateEntry(NPC_ONYXIA_GUARD, true); // also switches to the entry's AI
                                 itr->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_IMMUNE_TO_PC | UNIT_FLAG_NON_ATTACKABLE);
                                 itr->m_Events.AddEvent(new DelayedAttackStartEvent(itr), itr->m_Events.CalculateTime(8000));
                                 _onyxiaGuardGUIDs.push_back(itr->GetGUID());
@@ -1382,98 +1394,8 @@ public:
     }
 };
 
-class npc_royal_stormwind_guard : public CreatureScript
-{
-public:
-    npc_royal_stormwind_guard() : CreatureScript("npc_royal_stormwind_guard") { }
-
-    struct npc_royal_stormwind_guardAI : public ScriptedAI
-    {
-        npc_royal_stormwind_guardAI(Creature* creature) : ScriptedAI(creature)
-        {
-            _inEvent = false;
-        }
-
-        void SetData(uint32 type, uint32 data) override
-        {
-            if (type == DATA_GUARD_INDEX)
-                _inEvent = data == 1 ? true : false;
-        }
-
-        void SetGUID(ObjectGuid const& guid, int32 /*data*/) override
-        {
-            _invokerGUID = guid;
-        }
-
-        void JustDied(Unit* /*killer*/) override
-        {
-            if (me->GetEntry() == NPC_ONYXIA_GUARD)
-            {
-                if (Creature* windsor = ObjectAccessor::GetCreature(*me, _invokerGUID))
-                    windsor->AI()->DoAction(ACTION_INCREASE_DEATH_COUNTER);
-            }
-        }
-
-        void JustEngagedWith(Unit* /*victim*/) override
-        {
-            if (me->GetEntry() == NPC_ONYXIA_GUARD)
-            {
-                _events.ScheduleEvent(5, 3s);
-                _events.ScheduleEvent(6, 4s);
-            }
-        }
-
-        void UpdateAI(uint32 diff) override
-        {
-            if (!UpdateVictim())
-                return;
-
-            _events.Update(diff);
-
-            while (uint32 eventId = _events.ExecuteEvent())
-            {
-                switch (eventId)
-                {
-                    case 5:
-                        DoCastVictim(15284); // Cleave
-                        _events.ScheduleEvent(5, 5s, 8s);
-                        break;
-                }
-            }
-
-            DoMeleeAttackIfReady();
-        }
-
-        void MovementInform(uint32 type, uint32 point) override
-        {
-            if (type != POINT_MOTION_TYPE || !_inEvent)
-                return;
-
-            me->GetMotionMaster()->Clear();
-
-            if (point == 1)
-                me->SetFacingTo(2.234f);
-            else if (point == 2)
-                me->SetFacingTo(5.375f);
-
-            me->SetStandState(UNIT_STAND_STATE_KNEEL);
-        }
-
-    private:
-        bool _inEvent;
-        ObjectGuid _invokerGUID;
-        EventMap _events;
-    };
-
-    CreatureAI* GetAI(Creature* creature) const override
-    {
-        return new npc_royal_stormwind_guardAI(creature);
-    }
-};
-
 void AddSC_quest_the_masquerade_60_2()
 {
     new npc_reginald_windsor();
     new npc_squire_rowe();
-    new npc_royal_stormwind_guard();
 }

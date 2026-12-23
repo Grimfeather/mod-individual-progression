@@ -593,3 +593,7 @@ INSERT INTO `creature_addon` (`guid`, `path_id`, `mount`, `bytes1`, `bytes2`, `e
 -- Marshal Windsor: older versions of quest_the_masquerade.sql set CREATURE_FLAG_EXTRA_IGNORE_PATHFINDING (536870912) on him,
 -- which made him walk in straight lines below the floor; remove it
 UPDATE `creature_template` SET `flags_extra` = `flags_extra` & ~536870912 WHERE `entry` = 12580;
+
+-- Royal Guard: older versions of quest_the_masquerade.sql gave them the module's ScriptName, which replaces their
+-- SmartAI; remove it
+UPDATE `creature_template` SET `ScriptName` = '' WHERE `entry` = 1756 AND `ScriptName` = 'npc_royal_stormwind_guard';
