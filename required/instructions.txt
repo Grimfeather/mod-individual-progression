@@ -9,7 +9,7 @@ src\server\game\Battlegrounds\Zones\BattlegroundAV.cpp
 src\server\game\Battlegrounds\Zones\BattlegroundAV.h
 
 highly recommended edit:
-This edit will change the harmless velocity error messages into debug messages. so they don't spam the world console.
+This edit will change the velocity error messages into debug messages. so they don't spam the world console.
 
 src/server/game/Movement/Spline/MoveSpline.cpp
 replace 1 line with the following code as shown in edit2.png
