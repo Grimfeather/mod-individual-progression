@@ -66,11 +66,13 @@ public:
 class deadmines_patrols_boss_death : public UnitScript
 {
 public:
-    deadmines_patrols_boss_death() : UnitScript("deadmines_patrols_boss_death", true, { UNITHOOK_ON_UNIT_DEATH }) { }
+    deadmines_patrols_boss_death() : UnitScript("deadmines_patrols_boss_death", true, { UNITHOOK_ON_UNIT_DEATH }) {}
 
     void OnUnitDeath(Unit* unit, Unit* /*killer*/) override
     {
-        if (!sIndividualProgression->enabled || unit->GetMapId() != MAP_DEADMINES)
+        Creature* creature = unit->ToCreature();
+
+        if (!sIndividualProgression->enabled || unit->GetMapId() != MAP_DEADMINES || creature->GetCreatureTemplate()->rank < CREATURE_ELITE_ELITE)
             return;
 
         for (DeadminesPatrol const& patrol : DEADMINES_PATROLS)
@@ -80,10 +82,10 @@ public:
 
             // The map spawns the active group's members when their saved respawn time has passed, also after a restart.
             Map* map = unit->GetMap();
-            time_t respawnTime = (GameTime::GetGameTime() + patrol.spawnDelay).count();
-            auto const members = sObjectMgr->GetSpawnDataForGroup(patrol.spawnGroupId);
-            for (auto it = members.first; it != members.second; ++it)
-                map->SaveCreatureRespawnTime(it->second->spawnId, respawnTime);
+            // time_t respawnTime = (GameTime::GetGameTime() + patrol.spawnDelay).count();
+            // auto const members = sObjectMgr->GetSpawnDataForGroup(patrol.spawnGroupId);
+            // for (auto it = members.first; it != members.second; ++it)
+            //     map->SaveCreatureRespawnTime(it->second->spawnId, respawnTime);
 
             map->SpawnGroupSpawn(patrol.spawnGroupId);
         }
