@@ -1,6 +1,11 @@
 -- patch 3.3 increased reputation gained for several wotlk factions by 30%
 -- because of progression, players will work on these faction reputations during patch 3.0 before this 30% boost was in the game
-DELETE FROM `reputation_reward_rate` WHERE `faction` IN (1090, 1091, 1098, 1106, 1119);
+DELETE FROM `reputation_reward_rate` WHERE `faction` IN
+(1090,  -- Kirin Tor
+ 1091,  -- The Wyrmrest Accord
+ 1098,  -- Knights of the Ebon Blade
+ 1106,  -- Argent Crusade
+ 1119); -- The Sons of Hodir
 
 -- The Sons of Hodir
 -- with the 30% boost removed players will now start at 2000/3000 neutral
