@@ -19,7 +19,6 @@
 #include "AllMapScript.h"
 #include "GameTime.h"
 #include "Map.h"
-#include "ObjectMgr.h"
 #include "UnitScript.h"
 
 struct DeadminesPatrol
@@ -40,7 +39,7 @@ static constexpr std::array<DeadminesPatrol, 3> DEADMINES_PATROLS =
 }};
 
 // The core's instance_deadmines keeps running. The patrols' state is the respawn times the core already saves per instance:
-// a dead boss has one in the future, and so has a patrol that was killed or still waits for its delay, which SpawnGroupSpawn() leaves out.
+// a dead boss has one in the future, and so has a killed patrol, which SpawnGroupSpawn() leaves out.
 class deadmines_patrols_load : public AllMapScript
 {
 public:
@@ -57,7 +56,7 @@ public:
         {
             if (map->GetCreatureRespawnTime(patrol.bossSpawnId) > now)
                 map->SpawnGroupSpawn(patrol.spawnGroupId);
-            else // clear passed respawn times: the map keeps retrying them, which cuts the delay short at the next boss kill
+            else // the boss is alive again: forget which patrol creatures were killed
                 map->SpawnGroupDespawn(patrol.spawnGroupId, true);
         }
     }
@@ -72,7 +71,8 @@ public:
     {
         Creature* creature = unit->ToCreature();
 
-        if (!sIndividualProgression->enabled || unit->GetMapId() != MAP_DEADMINES || creature->GetCreatureTemplate()->rank < CREATURE_ELITE_ELITE)
+        // creature is null when a player dies
+        if (!sIndividualProgression->enabled || !creature || unit->GetMapId() != MAP_DEADMINES || creature->GetCreatureTemplate()->rank < CREATURE_ELITE_ELITE)
             return;
 
         for (DeadminesPatrol const& patrol : DEADMINES_PATROLS)
@@ -80,14 +80,10 @@ public:
             if (patrol.bossEntry != unit->GetEntry())
                 continue;
 
-            // The map spawns the active group's members when their saved respawn time has passed, also after a restart.
+            // An event, not a saved respawn time: the core ignores those with Respawn.ForceCompatibilityMode = 1.
             Map* map = unit->GetMap();
-            // time_t respawnTime = (GameTime::GetGameTime() + patrol.spawnDelay).count();
-            // auto const members = sObjectMgr->GetSpawnDataForGroup(patrol.spawnGroupId);
-            // for (auto it = members.first; it != members.second; ++it)
-            //     map->SaveCreatureRespawnTime(it->second->spawnId, respawnTime);
-
-            map->SpawnGroupSpawn(patrol.spawnGroupId);
+            uint32 const groupId = patrol.spawnGroupId;
+            unit->m_Events.AddEventAtOffset([map, groupId]() { map->SpawnGroupSpawn(groupId); }, patrol.spawnDelay);
         }
     }
 };
