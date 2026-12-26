@@ -64,7 +64,6 @@ INSERT INTO `creature_text` (`CreatureID`, `GroupID`, `ID`, `Text`, `Type`, `Lan
 
 UPDATE `creature_template` SET `ScriptName` = 'npc_squire_rowe' WHERE `entry` = 17804;
 UPDATE `creature_template` SET `ScriptName` = 'npc_reginald_windsor' WHERE `entry` = 12580;
-UPDATE `creature_template` SET `ScriptName` = 'npc_royal_stormwind_guard' WHERE `entry` = 1756;
 UPDATE `creature_template` SET `ScriptName` = 'npc_marshal_windsor' WHERE `entry` = 9023;
 UPDATE `creature_template` SET `ScriptName` = 'npc_jail_break_dughal_or_seecher' WHERE `entry` IN (9022, 9679);
 
@@ -76,7 +75,14 @@ UPDATE `creature_template` SET `gossip_menu_id` = 12580, `npcflag` = `npcflag` |
 
 DELETE FROM `gossip_menu_option` WHERE `MenuID` = 12580;
 INSERT INTO `gossip_menu_option` (`MenuID`, `OptionID`, `OptionIcon`, `OptionText`, `OptionBroadcastTextId`, `OptionType`, `OptionNpcFlag`, `ActionMenuID`, `ActionPoiID`, `BoxCoded`, `BoxMoney`, `BoxText`, `BoxBroadcastTextId`) VALUES
-(12580, 0, 0, 'I am ready, as are my forces. Let us end this masquerade!', 8256, 1, 1, 0, 0, 0, 0, '', 0);
+(12580, 0, 0, 'I am ready, as are my forces. Let us end this masquerade!', 8256, 1, 1, 0, 0, 0, 0, '', 0),
+(12580, 1, 0, 'I still stand with you, Marshal. Let us march on Stormwind Keep.', 0, 1, 2, 0, 0, 0, 0, '', 0);
+
+-- Restarts the event at the bridge for a player who still has the quest.
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 15 AND `SourceGroup` = 12580 AND `SourceEntry` = 1;
+INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `NegativeCondition`, `ErrorType`, `ErrorTextId`, `ScriptName`, `Comment`) VALUES
+(15, 12580, 1, 0, 0, 9, 0, 6403, 0, 0, 0, 0, 0, '', 'Reginald Windsor - Restart requires The Great Masquerade taken'),
+(15, 12580, 1, 0, 0, 8, 0, 66008, 0, 0, 1, 0, 0, '', 'Reginald Windsor - Restart requires progression before TBC');
 
 SET @ENTRY := 12580;
 DELETE FROM `creature_text` WHERE `CreatureID` = @ENTRY;
@@ -256,7 +262,7 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 -- Positions are hand-made. There's a huge throne where she used to be spawned in classic...
 DELETE FROM `creature` WHERE `guid` = 500800 AND `id` = 1749;
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`) VALUES
-(500800, 1749, 0, 0, 0, 1, 1, 1, -8435, 335.559, 122.163, 2.56468, 300, 0, 3497, 2568, 0, 0, 0, 0, '', 0);
+(500800, 1749, 0, 0, 0, 1, 131072, 1, -8435, 335.559, 122.163, 2.56468, 300, 0, 3497, 2568, 0, 0, 0, 0, '', 0);
 
 # DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 30 AND `SourceEntry` = 1749;
 # INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `NegativeCondition`, `ErrorType`, `ErrorTextId`, `ScriptName`, `Comment`) VALUES
@@ -382,9 +388,6 @@ INSERT INTO `creature_text` (`CreatureID`, `GroupID`, `ID`, `Text`, `Type`, `Lan
 DELETE FROM `creature_questender` WHERE `id` = 1748 AND `quest` = 6403;
 INSERT INTO `creature_questender` (`id`, `quest`) VALUES
 (1748, 6403);
-
--- Disable mmaps for Reginald in stormwind
-UPDATE `creature_template` SET `flags_extra` = `flags_extra` |536870912 WHERE `entry` = 12580;
 
 DELETE FROM `creature_queststarter` WHERE `quest` = 6501;
 INSERT INTO `creature_queststarter` (`id`, `quest`) VALUES
