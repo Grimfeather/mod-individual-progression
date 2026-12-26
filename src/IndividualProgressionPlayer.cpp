@@ -783,51 +783,6 @@ public:
         Group* group = killer->GetGroup();
         uint32 entry = killed->GetEntry();
 
-        if (killer->GetMap()->GetId() == MAP_DEADMINES)
-        {
-            if (entry == RHAHK_ZOR || entry == SNEED || entry == GILNID)
-            {
-                if (group)
-                {
-                    for (GroupReference* itr = group->GetFirstMember(); itr != nullptr; itr = itr->next())
-                    {
-                        Player* member = itr->GetSource();
-                        if (!member || !sIndividualProgression->isNormalAccount(member))
-                            continue;
-
-                        switch (entry)
-                        {
-                        case RHAHK_ZOR:
-                            member->CastSpell(member, IPP_PHASE, false);
-                            break;
-                        case SNEED:
-                            member->CastSpell(member, IPP_PHASE_II, false);
-                            break;
-                        case GILNID:
-                            member->CastSpell(member, IPP_PHASE_III, false);
-                            break;
-                        }
-                    }
-                }
-                else // no group
-                {
-                    switch (entry)
-                    {
-                    case RHAHK_ZOR:
-                        killer->CastSpell(killer, IPP_PHASE, false);
-                        break;
-                    case SNEED:
-                        killer->CastSpell(killer, IPP_PHASE_II, false);
-                        break;
-                    case GILNID:
-                        killer->CastSpell(killer, IPP_PHASE_III, false);
-                        break;
-                    }
-                }
-            }
-            return;
-        }
-
         if (killer->GetMap()->GetId() == MAP_ALTERAC_VALLEY)
         {
             static constexpr std::array<uint32, 20> AV_commanders =

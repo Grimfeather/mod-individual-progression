@@ -10,6 +10,7 @@ void AddSC_instance_blackrock_spire_50_59_B();
 void AddSC_instance_blackrock_depths_50_59_B();
 void AddSC_instance_stratholme_50_59_B();
 void AddSC_instance_molten_core_60_1_A();
+void AddSC_instance_deadmines_ipp();
 void AddSC_ipp_zone_ironforge();
 void AddSC_ipp_zone_nagrand();
 void AddSC_ipp_zone_borean_tundra();
@@ -68,6 +69,7 @@ void Addmod_individual_progressionScripts()
     AddSC_instance_blackrock_depths_50_59_B();
     AddSC_instance_stratholme_50_59_B();
     AddSC_instance_molten_core_60_1_A();
+    AddSC_instance_deadmines_ipp();
     AddSC_instance_naxxramas();
 	AddSC_ipp_zone_ironforge();
     AddSC_ipp_zone_nagrand();
