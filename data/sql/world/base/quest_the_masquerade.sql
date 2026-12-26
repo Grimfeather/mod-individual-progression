@@ -389,11 +389,6 @@ DELETE FROM `creature_questender` WHERE `id` = 1748 AND `quest` = 6403;
 INSERT INTO `creature_questender` (`id`, `quest`) VALUES
 (1748, 6403);
 
-# IGNORE_PATHFINDING gives him a two-point path, so he cuts straight lines below the floor; 00_cleanup.sql removes the flag
-# from existing databases.
-# -- Disable mmaps for Reginald in stormwind
-# UPDATE `creature_template` SET `flags_extra` = `flags_extra` |536870912 WHERE `entry` = 12580;
-
 DELETE FROM `creature_queststarter` WHERE `quest` = 6501;
 INSERT INTO `creature_queststarter` (`id`, `quest`) VALUES
 (1748, 6501);
