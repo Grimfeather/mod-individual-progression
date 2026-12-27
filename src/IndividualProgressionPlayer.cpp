@@ -819,9 +819,18 @@ public:
                         bg->RewardHonorToTeam(198, teamId);
                 }
             }
-            return;
         }
+    }
 
+    // OnPlayerCreatureKill misses kills by pets and totems, and Yogg-Saron, whose script kills him
+    void OnPlayerCreatureKillCredit(Player* killer, Creature* killed) override
+    {
+        if (!sIndividualProgression->enabled || !killed || !killer || !killer->IsInWorld())
+            return;
+
+        uint32 entry = killed->GetEntry();
+        Group* group = killer->GetGroup();
+        
         if (killed->GetCreatureTemplate()->rank > CREATURE_ELITE_NORMAL)
         {       
             if (sIndividualProgression->disableDefaultProgression)
@@ -836,7 +845,7 @@ public:
                         if (!member || !sIndividualProgression->isNormalAccount(member))
                             continue;
 
-                        if (sIndividualProgression->checkCustomKillProgression(killer, killed))
+                        if (killer->IsAtLootRewardDistance(member) && sIndividualProgression->checkCustomKillProgression(member, killed))
                             CustomCreatureKilled = true;
                     }
                 }
