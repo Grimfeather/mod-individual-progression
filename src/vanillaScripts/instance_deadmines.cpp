@@ -81,9 +81,10 @@ public:
                 continue;
 
             // An event, not a saved respawn time: the core ignores those with Respawn.ForceCompatibilityMode = 1.
+            // On the map, not the boss: a corpse stops updating when the players move away.
             Map* map = unit->GetMap();
             uint32 const groupId = patrol.spawnGroupId;
-            unit->m_Events.AddEventAtOffset([map, groupId]() { map->SpawnGroupSpawn(groupId); }, patrol.spawnDelay);
+            map->Events.AddEventAtOffset([map, groupId]() { map->SpawnGroupSpawn(groupId); }, patrol.spawnDelay);
         }
     }
 };
