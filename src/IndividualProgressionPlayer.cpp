@@ -780,9 +780,6 @@ public:
         if (!sIndividualProgression->enabled || !killed || !killer || !killer->IsInWorld())
             return;
 
-        Group* group = killer->GetGroup();
-        uint32 entry = killed->GetEntry();
-
         if (killer->GetMap()->GetId() == MAP_ALTERAC_VALLEY)
         {
             static constexpr std::array<uint32, 20> AV_commanders =
