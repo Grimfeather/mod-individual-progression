@@ -80,7 +80,7 @@ public:
             if (patrol.bossEntry != unit->GetEntry())
                 continue;
 
-            // An event, not a saved respawn time: the core ignores those with Respawn.ForceCompatibilityMode = 1.
+            // An event: with Respawn.ForceCompatibilityMode = 1 a saved respawn time does not spawn the patrol later.
             // On the map, not the boss: a corpse stops updating when the players move away.
             Map* map = unit->GetMap();
             uint32 const groupId = patrol.spawnGroupId;
