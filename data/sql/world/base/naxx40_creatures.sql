@@ -5792,6 +5792,9 @@ UPDATE `creature_template` SET `minlevel` = 63, `maxlevel` = 63, `DamageModifier
 -- Eye stalk HP should be 800hp ish
 UPDATE `creature_template` SET `HealthModifier` = 0.15 WHERE (`entry` = @CENTRY+90);
 
+-- Naxxramas Follower, fix unit_class for wotlk version to avoid worldserver error
+UPDATE `creature_template` SET `unit_class` = 8 WHERE `entry` = 16505;
+
 -- Naxx40 Strath Entrance teleport trigger
 DELETE FROM `creature_template` WHERE `entry` = @CENTRY+97;
 INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entry_2`, `difficulty_entry_3`, `KillCredit1`, `KillCredit2`, `name`, `subname`, `IconName`, `gossip_menu_id`, 
