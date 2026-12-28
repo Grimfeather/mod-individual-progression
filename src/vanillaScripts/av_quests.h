@@ -144,7 +144,7 @@ uint8 constexpr AV_DEFENDER_TIER_CHAMPION = 3;
 // false — the upgrade is only staged via SetOriginalEntry(); the creature finishes its current life and respawns as the new tier
 
 std::array<AVDefenderChain, 7> constexpr AV_ALLIANCE_DEFENDER_CHAINS = { {
-    { { 112050, 13326, 13331, 13422 }, true  }, // graveyard defenders
+    { { 112050, 113326, 113331, 113422 }, true  }, // graveyard defenders, not the core's entries: those are the markers in av.sql
     { { 13080, 13552, 13553, 13554 }, true  }, // Irondeep Guard
     { { 13098, 13555, 13556, 13557 }, true  }, // Irondeep Surveyor
     { { 13087, 13549, 13550, 13551 }, true  }, // Coldmine Invader
@@ -154,7 +154,7 @@ std::array<AVDefenderChain, 7> constexpr AV_ALLIANCE_DEFENDER_CHAINS = { {
 } };
 
 std::array<AVDefenderChain, 7> constexpr AV_HORDE_DEFENDER_CHAINS = { {
-    { { 112053, 13328, 13332, 13421 }, true  }, // graveyard guardians
+    { { 112053, 113328, 113332, 113421 }, true  }, // graveyard guardians
     { { 13081, 13543, 13544, 13545 }, true  }, // Irondeep Raider
     { { 13099, 13540, 13541, 13542 }, true  }, // Irondeep Explorer
     { { 13089, 13534, 13535, 13536 }, true  }, // Coldmine Guard

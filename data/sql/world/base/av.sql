@@ -3586,6 +3586,12 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (112050, 0, 3, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 0, 2, 35, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0,                    'Stormpike Defender - On Respawn - Set Faction Friendly'),
 (112050, 0, 4, 5, 103, 0, 100, 0, 0, 12050, 1, 20, 5000, 0, 47, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0,           'Stormpike Defender - GY controlled by Alliance - Set Visible'), -- check for AC defender
 (112050, 0, 5, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0,                     'Stormpike Defender - GY controlled by Alliance - Reset Faction'),
+(112050, 0, 6, 7, 103, 0, 100, 0, 0, 13326, 1, 20, 5000, 0, 47, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0,           'Stormpike Defender - GY controlled by Alliance - Set Visible'), -- check for AC Seasoned defender
+(112050, 0, 7, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0,                     'Stormpike Defender - GY controlled by Alliance - Reset Faction'),
+(112050, 0, 8, 9, 103, 0, 100, 0, 0, 13331, 1, 20, 5000, 0, 47, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0,           'Stormpike Defender - GY controlled by Alliance - Set Visible'), -- check for AC Veteran defender
+(112050, 0, 9, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0,                     'Stormpike Defender - GY controlled by Alliance - Reset Faction'),
+(112050, 0, 10, 11, 103, 0, 100, 0, 0, 13422, 1, 20, 5000, 0, 47, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0,         'Stormpike Defender - GY controlled by Alliance - Set Visible'), -- check for AC Champion defender
+(112050, 0, 11, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0,                    'Stormpike Defender - GY controlled by Alliance - Reset Faction'),
 --
 (112053, 0, 0, 0, 0, 0, 100, 0, 4000, 6000, 8000, 12000, 0, 0, 11, 19130, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0,    'Frostwolf Guardian - In Combat - Cast Revenge'),
 (112053, 0, 1, 0, 0, 0, 100, 0, 8000, 11000, 12000, 15000, 0, 0, 11, 12169, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0,  'Frostwolf Guardian - In Combat - Cast Shield Block'),
@@ -3593,6 +3599,12 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (112053, 0, 3, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 0, 2, 35, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0,                    'Frostwolf Guardian - On Respawn - Set Faction Friendly'),
 (112053, 0, 4, 5, 103, 0, 100, 0, 0, 12053, 1, 20, 5000, 0, 47, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0,           'Frostwolf Guardian - GY controlled by Horde - Set Visible'), -- check for AC defender
 (112053, 0, 5, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0,                     'Frostwolf Guardian - GY controlled by Horde - Reset Faction'),
+(112053, 0, 6, 7, 103, 0, 100, 0, 0, 13328, 1, 20, 5000, 0, 47, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0,           'Frostwolf Guardian - GY controlled by Horde - Set Visible'), -- check for AC Seasoned defender
+(112053, 0, 7, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0,                     'Frostwolf Guardian - GY controlled by Horde - Reset Faction'),
+(112053, 0, 8, 9, 103, 0, 100, 0, 0, 13332, 1, 20, 5000, 0, 47, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0,           'Frostwolf Guardian - GY controlled by Horde - Set Visible'), -- check for AC Veteran defender
+(112053, 0, 9, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0,                     'Frostwolf Guardian - GY controlled by Horde - Reset Faction'),
+(112053, 0, 10, 11, 103, 0, 100, 0, 0, 13421, 1, 20, 5000, 0, 47, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0,         'Frostwolf Guardian - GY controlled by Horde - Set Visible'), -- check for AC Champion defender
+(112053, 0, 11, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0,                    'Frostwolf Guardian - GY controlled by Horde - Reset Faction'),
 --
 (10981, 0, 0, 0, 0, 0, 100, 0, 8700, 12700, 18400, 34200, 0, 0, 11, 13443, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0,   'Frostwolf - In Combat - Cast Rend'),
 (10990, 0, 0, 0, 4, 0, 100, 1, 0, 0, 0, 0, 0, 0, 11, 22120, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0,                  'Alterac Ram - On Aggro - Cast Charge'),
@@ -3663,6 +3675,82 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (14284, 0, 1, 0, 0, 0, 100, 0, 4000, 6000, 10000, 14000, 0, 0, 11, 3248, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0,     'Stormpike Battleguard - In Combat - Cast Improved Blocking'),
 (14284, 0, 2, 0, 0, 0, 100, 0, 7000, 10000, 20000, 25000, 0, 0, 11, 16509, 32, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0,  'Stormpike Battleguard - In Combat - Cast Rend'),
 (14284, 0, 3, 0, 0, 0, 100, 0, 3000, 5000, 5000, 7000, 0, 0, 11, 22591, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0,      'Stormpike Battleguard - In Combat - Cast Strike');
+
+
+/* UPGRADED GRAVEYARD DEFENDERS */
+
+-- 112050 and 112053 upgrade to these copies (core entry + 100000), see av_quests.h.
+-- They need their own entries: the core's 13326, 13328 etc. are the invisible markers that the smart scripts of 112050 and 112053 look for.
+DELETE FROM `creature_template` WHERE `entry` IN
+(113326, 113331, 113422, 113328, 113332, 113421,
+ 122714, 132062, 122588, 132125, 122608, 131932, 122715, 132063, 122589, 132126, 122609, 131933);
+
+INSERT INTO `creature_template` (`entry`, `difficulty_entry_1`, `difficulty_entry_2`, `difficulty_entry_3`, `KillCredit1`, `KillCredit2`, `name`, `subname`, `IconName`, `gossip_menu_id`, 
+`minlevel`, `maxlevel`, `exp`, `faction`, `npcflag`, `speed_walk`, `speed_run`, `speed_swim`, `speed_flight`, `detection_range`, `rank`, `dmgschool`, `DamageModifier`, 
+`BaseAttackTime`, `RangeAttackTime`, `BaseVariance`, `RangeVariance`, `unit_class`, `unit_flags`, `unit_flags2`, `dynamicflags`, `family`, `type`, `type_flags`, `lootid`, `pickpocketloot`, `skinloot`, 
+`PetSpellDataId`, `VehicleId`, `mingold`, `maxgold`, `AIName`, `MovementType`, `HoverHeight`, `HealthModifier`, `ManaModifier`, `ArmorModifier`, `ExperienceModifier`, `RacialLeader`, `movementId`, 
+`RegenHealth`, `CreatureImmunitiesId`, `flags_extra`, `ScriptName`, `VerifiedBuild`) VALUES
+--
+(113326,122714,132062,0,13326,0,'Seasoned Defender',NULL,NULL,0,59,59,0,1216,0,1,1.14286,1,1,18,0,0,2.9,2000,2000,1,1,1,4096,2048,0,0,7,0,13326,13326,0,0,0,70,352,'SmartAI',1,1,0.5,1,1.25,1,0,0,1,0,0,'',0),
+(122714,0,0,0,13326,0,'Seasoned Defender (1)',NULL,NULL,0,69,69,0,1216,0,1.26,1.14286,1,1,20,0,0,4,1410,2000,1,1,1,4096,2048,0,0,7,0,13326,13326,0,0,0,320,2242,'',1,1,0.5,1,1.35,1,0,0,1,0,0,'',0), -- TBC
+(132062,0,0,0,13326,0,'Seasoned Defender (2)',NULL,NULL,0,79,79,0,1216,0,1.26,1.14286,1,1,20,0,0,6,2000,2000,1,1,1,4096,2048,0,0,7,0,13326,13326,0,0,0,0,0,'',1,1,0.65,1,1.35,1,0,0,1,0,0,'',0), -- WOTLK
+--
+(113331,122588,132125,0,13331,0,'Veteran Defender',NULL,NULL,0,60,60,0,1216,0,1,1.14286,1,1,18,0,0,3.0,2000,2000,1,1,1,4096,2048,0,0,7,0,13331,0,0,0,0,73,367,'SmartAI',1,1,0.6,1,1.25,1,0,0,1,0,0,'',0),
+(122588,0,0,0,13331,0,'Veteran Defender (1)',NULL,NULL,0,70,70,0,1216,0,1.28,1.14286,1,1,20,0,0,4,1380,2000,1,1,1,4096,2048,0,0,7,0,13331,0,0,0,0,334,2336,'',1,1,0.6,1,1.35,1,0,0,1,0,0,'',0), -- TBC
+(132125,0,0,0,13331,0,'Veteran Defender (2)',NULL,NULL,0,80,80,0,1216,0,1.28,1.14286,1,1,20,0,0,6,2000,2000,1,1,1,4096,2048,0,0,7,0,13331,0,0,0,0,0,0,'',1,1,0.78,1,1.35,1,0,0,1,0,0,'',0), -- WOTLK
+--
+(113422,122608,131932,0,13422,0,'Champion Defender',NULL,NULL,0,61,61,0,1216,0,1,1.14286,1,1,18,0,0,3.1,2000,1540,1,1,1,4096,2048,0,0,7,0,13422,0,0,0,0,73,367,'SmartAI',1,1,0.7,1,1.25,1,0,0,1,0,0,'',0),
+(122608,0,0,0,13422,0,'Champion Defender (1)',NULL,NULL,0,71,71,0,1216,0,1,1.14286,1,1,20,0,0,4,1400,2000,1,1,1,4096,2048,0,0,7,0,13422,0,0,0,0,352,2464,'',1,1,0.7,1,1.35,1,0,0,1,0,0,'',0), -- TBC
+(131932,0,0,0,13422,0,'Champion Defender (2)',NULL,NULL,0,81,81,0,1216,0,1,1.14286,1,1,20,0,0,6,2000,2000,1,1,1,4096,2048,0,0,7,0,13422,0,0,0,0,0,0,'',1,1,0.91,1,1.35,1,0,0,1,0,0,'',0), -- WOTLK
+--
+(113328,122715,132063,0,13328,0,'Seasoned Guardian',NULL,NULL,0,59,59,0,1214,0,1,1.14286,1,1,18,0,0,2.9,2000,2000,1,1,1,4096,2048,0,0,7,0,13328,13328,0,0,0,70,352,'SmartAI',1,1,0.5,1,1,1,0,0,1,0,0,'',0),
+(122715,0,0,0,13328,0,'Seasoned Guardian (1)',NULL,NULL,0,69,69,0,1214,0,1.26,1.14286,1,1,20,0,0,4,1410,2000,1,1,1,4096,2048,0,0,7,0,13328,13328,0,0,0,320,2242,'',1,1,0.5,1,1.35,1,0,0,1,0,0,'',0), -- TBC
+(132063,0,0,0,13328,0,'Seasoned Guardian (2)',NULL,NULL,0,79,79,0,1214,0,1.26,1.14286,1,1,20,0,0,6,2000,2000,1,1,1,4096,2048,0,0,7,0,13328,13328,0,0,0,0,0,'',1,1,0.65,1,1.35,1,0,0,1,0,0,'',0), -- WOTLK
+--
+(113332,122589,132126,0,13332,0,'Veteran Guardian',NULL,NULL,0,60,60,0,1214,0,1,1.14286,1,1,18,0,0,3.0,2000,2000,1,1,1,4096,2048,0,0,7,0,13332,13332,0,0,0,73,367,'SmartAI',1,1,0.6,1,1,1,0,0,1,0,0,'',0),
+(122589,0,0,0,13332,0,'Veteran Guardian (1)',NULL,NULL,0,70,70,0,1214,0,1.28,1.14286,1,1,20,0,0,4,1380,2000,1,1,1,4096,2048,0,0,7,0,13332,13332,0,0,0,334,2336,'',1,1,0.6,1,1.35,1,0,0,1,0,0,'',0), -- TBC
+(132126,0,0,0,13332,0,'Veteran Guardian (2)',NULL,NULL,0,80,80,0,1214,0,1.28,1.14286,1,1,20,0,0,6,2000,2000,1,1,1,4096,2048,0,0,7,0,13332,13332,0,0,0,0,0,'',1,1,0.78,1,1.35,1,0,0,1,0,0,'',0), -- WOTLK
+--
+(113421,122609,131933,0,13421,0,'Champion Guardian',NULL,NULL,0,61,61,0,1214,0,1,1.14286,1,1,18,0,0,3.0,2000,2000,1,1,1,4096,2048,0,0,7,0,13421,0,0,0,0,73,367,'SmartAI',1,1,0.7,1,1,1,0,0,1,0,0,'',0),
+(122609,0,0,0,13421,0,'Champion Guardian (1)',NULL,NULL,0,71,71,0,1214,0,1.27,1.14286,1,1,20,0,0,4,1400,2000,1,1,1,4096,2048,0,0,7,0,13421,0,0,0,0,352,2464,'',1,1,0.7,1,1.35,1,0,0,1,0,0,'',0), -- TBC
+(131933,0,0,0,13421,0,'Champion Guardian (2)',NULL,NULL,0,81,81,0,1214,0,1.27,1.14286,1,1,20,0,0,6,2000,2000,1,1,1,4096,2048,0,0,7,0,13421,0,0,0,0,0,0,'',1,1,0.91,1,1.35,1,0,0,1,0,0,'',0); -- WOTLK
+
+DELETE FROM `creature_template_model` WHERE `CreatureID` IN
+(113326, 113331, 113422, 113328, 113332, 113421,
+ 122714, 132062, 122588, 132125, 122608, 131932, 122715, 132063, 122589, 132126, 122609, 131933);
+INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`, `VerifiedBuild`)
+SELECT `CreatureID` + 100000, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`, `VerifiedBuild` FROM `creature_template_model` WHERE `CreatureID` IN
+(13326, 13331, 13422, 13328, 13332, 13421,
+ 22714, 32062, 22588, 32125, 22608, 31932, 22715, 32063, 22589, 32126, 22609, 31933);
+
+DELETE FROM `creature_equip_template` WHERE `CreatureID` IN (113326, 113331, 113422, 113328, 113332, 113421);
+INSERT INTO `creature_equip_template` (`CreatureID`, `ID`, `ItemID1`, `ItemID2`, `ItemID3`, `VerifiedBuild`)
+SELECT `CreatureID` + 100000, `ID`, `ItemID1`, `ItemID2`, `ItemID3`, `VerifiedBuild` FROM `creature_equip_template` WHERE `CreatureID` IN (13326, 13331, 13422, 13328, 13332, 13421);
+
+DELETE FROM `creature_template_locale` WHERE `entry` IN (113326, 113331, 113422, 113328, 113332, 113421);
+INSERT INTO `creature_template_locale` (`entry`, `locale`, `Name`, `Title`, `VerifiedBuild`)
+SELECT `entry` + 100000, `locale`, `Name`, `Title`, `VerifiedBuild` FROM `creature_template_locale` WHERE `entry` IN (13326, 13331, 13422, 13328, 13332, 13421);
+
+DELETE FROM `creature_template_resistance` WHERE `CreatureID` IN (113421, 113422);
+INSERT INTO `creature_template_resistance` (`Resistance`, `CreatureID`, `School`) VALUES
+(10, 113421, 2), (10, 113421, 3), (10, 113421, 4), (10, 113421, 5), (10, 113421, 6),
+(10, 113422, 2), (10, 113422, 3), (10, 113422, 4), (10, 113422, 5), (10, 113422, 6);
+
+DELETE FROM `creature_onkill_reputation` WHERE `creature_id` IN
+(113326, 113331, 113422, 113328, 113332, 113421,
+ 122714, 132062, 122588, 132125, 122608, 131932, 122715, 132063, 122589, 132126, 122609, 131933);
+INSERT INTO `creature_onkill_reputation` (`creature_id`, `RewOnKillRepFaction1`, `RewOnKillRepFaction2`, `MaxStanding1`, `IsTeamAward1`, `RewOnKillRepValue1`, `MaxStanding2`, `IsTeamAward2`, `RewOnKillRepValue2`, `TeamDependent`)
+SELECT `creature_id` + 100000, `RewOnKillRepFaction1`, `RewOnKillRepFaction2`, `MaxStanding1`, `IsTeamAward1`, `RewOnKillRepValue1`, `MaxStanding2`, `IsTeamAward2`, `RewOnKillRepValue2`, `TeamDependent` FROM `creature_onkill_reputation` WHERE `creature_id` IN
+(13326, 13331, 13422, 13328, 13332, 13421,
+ 22714, 32062, 22588, 32125, 22608, 31932, 22715, 32063, 22589, 32126, 22609, 31933);
+
+-- same smart scripts as 112050 and 112053
+DELETE FROM `smart_scripts` WHERE `source_type` = 0 AND `entryorguid` IN (113326, 113331, 113422, 113328, 113332, 113421);
+INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `event_param6`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`)
+SELECT `c`.`entry`, `s`.`source_type`, `s`.`id`, `s`.`link`, `s`.`event_type`, `s`.`event_phase_mask`, `s`.`event_chance`, `s`.`event_flags`, `s`.`event_param1`, `s`.`event_param2`, `s`.`event_param3`, `s`.`event_param4`, `s`.`event_param5`, `s`.`event_param6`, `s`.`action_type`, `s`.`action_param1`, `s`.`action_param2`, `s`.`action_param3`, `s`.`action_param4`, `s`.`action_param5`, `s`.`action_param6`, `s`.`target_type`, `s`.`target_param1`, `s`.`target_param2`, `s`.`target_param3`, `s`.`target_param4`, `s`.`target_x`, `s`.`target_y`, `s`.`target_z`, `s`.`target_o`, `s`.`comment`
+FROM `smart_scripts` `s` JOIN `creature_template` `c`
+ON (`s`.`entryorguid` = 112050 AND `c`.`entry` IN (113326, 113331, 113422)) OR (`s`.`entryorguid` = 112053 AND `c`.`entry` IN (113328, 113332, 113421))
+WHERE `s`.`source_type` = 0;
 
 
 /* MISC */
