@@ -990,7 +990,7 @@ public:
 
         uint32 SPELL_TAME_BEAST = 1515;
 
-        if (player->getClass() == CLASS_HUNTER)
+        if (player->getClass() == CLASS_HUNTER && sIndividualProgression->VanillaHunterPets)
         {
             if (spell->GetSpellInfo()->Id == SPELL_TAME_BEAST)
             {
