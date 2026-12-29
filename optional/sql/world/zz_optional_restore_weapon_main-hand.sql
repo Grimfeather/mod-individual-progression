@@ -201,25 +201,34 @@ UPDATE `item_template` SET `InventoryType` = 21 WHERE `entry` IN
  18372,  -- Blade of the New Moon
  18491); -- Lorespinner
 
-/* Vanilla weapons, used to be main hand only, but not in patch 1.12.1 */
--- UPDATE `item_template` SET `InventoryType` = 21 WHERE `entry` = 18683; -- Hammer of the Vesper
--- UPDATE `item_template` SET `InventoryType` = 21 WHERE `entry` = 19019; -- Thunderfury, Blessed Blade of the Windseeker
+-- Vanilla weapons, used to be main hand only, but not in patch 1.12.1
 
-/* TBC weapons, used to be main hand only, but not in patch 2.4.3 */
--- UPDATE `item_template` SET `InventoryType` = 21 WHERE `entry` = 24020; -- Shadowrend Longblade
--- UPDATE `item_template` SET `InventoryType` = 21 WHERE `entry` = 24356; -- Wastewalker Shiv
--- UPDATE `item_template` SET `InventoryType` = 21 WHERE `entry` = 25964; -- Shaarde the Lesser
--- UPDATE `item_template` SET `InventoryType` = 21 WHERE `entry` = 28431; -- The Planer Edge
--- UPDATE `item_template` SET `InventoryType` = 21 WHERE `entry` = 28432; -- Black Planar Edge
--- UPDATE `item_template` SET `InventoryType` = 21 WHERE `entry` = 28433; -- Wicked Edge of the Planes
--- UPDATE `item_template` SET `InventoryType` = 21 WHERE `entry` = 28437; -- Drakefist Hammer
--- UPDATE `item_template` SET `InventoryType` = 21 WHERE `entry` = 28438; -- Dragonmaw
--- UPDATE `item_template` SET `InventoryType` = 21 WHERE `entry` = 28439; -- Dragonstrike
--- UPDATE `item_template` SET `InventoryType` = 21 WHERE `entry` = 28657; -- Fool's Bane
--- UPDATE `item_template` SET `InventoryType` = 21 WHERE `entry` = 28767; -- The Decapitator
--- UPDATE `item_template` SET `InventoryType` = 21 WHERE `entry` = 29456; -- Gift of the Ethereal
--- UPDATE `item_template` SET `InventoryType` = 21 WHERE `entry` = 30058; -- Mallet of the Tides
--- UPDATE `item_template` SET `InventoryType` = 21 WHERE `entry` = 30072; -- Light Skyforged Axe
--- UPDATE `item_template` SET `InventoryType` = 21 WHERE `entry` = 30073; -- Light Emberforged Hammer
--- UPDATE `item_template` SET `InventoryType` = 21 WHERE `entry` = 30087; -- Stormforged Axe
--- UPDATE `item_template` SET `InventoryType` = 21 WHERE `entry` = 30089; -- Lavaforged Warhammer
+/*
+UPDATE `item_template` SET `InventoryType` = 21 WHERE `entry` IN
+(18683,  -- Hammer of the Vesper
+ 19019); -- Thunderfury, Blessed Blade of the Windseeker
+*/
+
+-- TBC weapons, used to be main hand only, but not in patch 2.4.3
+
+/*
+UPDATE `item_template` SET `InventoryType` = 21 WHERE `entry` IN
+(24020,  -- Shadowrend Longblade
+ 24356,  -- Wastewalker Shiv
+ 25964,  -- Shaarde the Lesser
+ 28431,  -- The Planer Edge
+ 28432,  -- Black Planar Edge
+ 28433,  -- Wicked Edge of the Planes
+ 28437,  -- Drakefist Hammer
+ 28438,  -- Dragonmaw
+ 28439,  -- Dragonstrike
+ 28657,  -- Fool's Bane
+ 28767,  -- The Decapitator
+ 29456,  -- Gift of the Ethereal
+ 30058,  -- Mallet of the Tides
+ 30071,  -- Light Earthforged Blade
+ 30072,  -- Light Skyforged Axe
+ 30073,  -- Light Emberforged Hammer
+ 30087,  -- Stormforged Axe
+ 30089); -- Lavaforged Warhammer
+*/
