@@ -18,8 +18,7 @@ DELETE FROM `creature_formations` WHERE `leaderGUID` IN
  @CGUID+870, @CGUID+872, @CGUID+874, @CGUID+876, @CGUID+878, @CGUID+880, @CGUID+882, @CGUID+895, @CGUID+898);
 
 -- clean up AV entries for people that upgrade an exisiting acore_world database
-DELETE FROM `creature_formations` WHERE `leaderGUID` BETWEEN @CGUID+640 AND @CGUID+700;
-DELETE FROM `creature_formations` WHERE `leaderGUID` BETWEEN @CGUID+733 AND @CGUID+744;
+DELETE FROM `creature_formations` WHERE `memberGUID` BETWEEN @CGUID+1 AND @CGUID+999;
 
 INSERT INTO `creature_formations` (`leaderGUID`, `memberGUID`, `dist`, `angle`, `groupAI`, `point_1`, `point_2`) VALUES
 --
