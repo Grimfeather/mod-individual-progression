@@ -1967,7 +1967,7 @@ UPDATE `item_template` SET `armor` = 479, `stat_value2` = 24, `stat_type3` = 3, 
 UPDATE `item_template` SET `stat_value1` = 14, `stat_type2` = 7, `stat_value2` = 10, `stat_type3` = 5, `stat_type4` = 0, `stat_value4` = 0, `stat_type5` = 0, `stat_value5` = 0, `spellid_1` = 9335, `spellid_2` = 21363 WHERE `entry` = 30070;
 
 /*  Light Earthforged Blade  */
-UPDATE `item_template` SET `dmg_min1` = 58.0, `dmg_max1` = 108.0, `stat_type1` = 7 WHERE `entry` = 30071;
+UPDATE `item_template` SET `dmg_min1` = 58.0, `dmg_max1` = 108.0, `delay` = 2400, `stat_type1` = 7 WHERE `entry` = 30071;
 
 /*  Illidari Shoulderpads  */
 UPDATE `item_template` SET `stat_type3` = 21 WHERE `entry` = 30079;
