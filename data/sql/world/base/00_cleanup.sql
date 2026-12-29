@@ -486,6 +486,11 @@ INSERT INTO `creature_addon` (`guid`, `path_id`, `mount`, `bytes1`, `bytes2`, `e
 (133906, 1339060, 0, 0, 0, 0, 0, ''),
 (133907, 1339070, 0, 0, 0, 0, 0, '');
 
+-- Zul'Farrak: older versions of dungeon_zulfarrak.sql set the respawn time of these patrols and made 81601 follow 81587.
+-- AC handles the patrols now, but its update doesn't touch the respawn times or the formation row of 81601
+UPDATE `creature` SET `spawntimesecs` = 86400 WHERE `guid` IN (45710, 81505, 81581, 81582, 81583, 81587, 81588);
+DELETE FROM `creature_formations` WHERE `leaderGUID` = 81587 AND `memberGUID` = 81601;
+
 -- Marshal Windsor: older versions of quest_the_masquerade.sql set CREATURE_FLAG_EXTRA_IGNORE_PATHFINDING (536870912) on him,
 -- which made him walk in straight lines below the floor; remove it
 UPDATE `creature_template` SET `flags_extra` = `flags_extra` & ~536870912 WHERE `entry` = 12580;
