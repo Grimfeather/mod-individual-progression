@@ -258,7 +258,7 @@ IndividualProgression.DisableRDF = 0
 #
 #        Description: Number of Call of Air quest turn-ins (per fleet, per match) needed
 #                     before that fleet's Wing Commander hands out his air strike beacon.
-#                     The receiving player must be Honored with Frostwolf Clan / Stormpike Guard.
+#                     The receiving player must be Revered with Frostwolf Clan / Stormpike Guard.
 #        Default:     50
 #
 #        Description: Number of Empty Stables and Ram Harnesses quest turn-ins required to send the cavalry out.

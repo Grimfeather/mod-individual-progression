@@ -89,7 +89,7 @@ enum AVEmptyStablesItems : uint32
     ITEM_STORMPIKE_COLLAR = 17689
 };
 
-// Reputation gates for receiving a beacon (REP_HONORED or better)
+// Reputation gates for receiving a beacon (REP_REVERED or better, checked in av.sql)
 uint32 constexpr AV_FACTION_FROSTWOLF_CLAN = 729;
 uint32 constexpr AV_FACTION_STORMPIKE_GUARD = 730;
 uint32 constexpr AV_FACTION_FRIENDLY = 35;
