@@ -7569,6 +7569,9 @@ UPDATE `item_template` SET `spellcooldown_1` = -1 WHERE entry=10824;
 /*  Dire Nail  */
 UPDATE `item_template` SET `BuyPrice` = 202136, `shadow_res` = 5, `stat_type1` = 0, `stat_value1` = 0, `RequiredLevel` = 51 WHERE entry=10828;
 
+/* The Dragon's Eye */
+UPDATE `item_template` SET `stat_value2` = 15, `spellid_1` = 0 WHERE (`entry` = 10829);
+
 /*  Horns of Eranikus  */
 UPDATE `item_template` SET `BuyPrice` = 42986, `stat_type1` = 6, `stat_value1` = 11, `stat_value2` = 27, `spellid_1` = 0, `spelltrigger_1` = 0, `RequiredLevel` = 51 WHERE entry=10833;
 
