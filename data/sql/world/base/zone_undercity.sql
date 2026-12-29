@@ -220,9 +220,31 @@ UPDATE `conditions` SET `ConditionValue1`= 1886,  `comment` = 'Astor Hadren - Sh
 /* Restore quests for Varimathras */
 DELETE FROM `disables` WHERE `sourceType` = 1 AND `entry` IN (550, 6522, 6521, 1048, 5725);
 
-REPLACE INTO `creature_questender` (`id`, `quest`) VALUES 
-(2425, 550), (2425, 6144), (2425, 14351), (2425, 14352), (2425, 14353), (2425, 14355), (2425, 14356),
-(36273, 550), (36273, 6144), (36273, 14351), (36273, 14352), (36273, 14353), (36273, 14355), (36273, 14356);
+DELETE FROM `creature_queststarter` WHERE `id` IN (2425, 36273);
+INSERT INTO `creature_queststarter` (`id`, `quest`) VALUES
+--
+(2425, 1048), -- Into The Scarlet Monastery (wotlk version = 14355)
+(2425, 5725), -- The Power to Destroy... (wotlk version = 14356)
+(2425, 6145), -- The Crimson Courier
+(2425, 6521), -- An Unholy Alliance (wotlk version = 14353)
+--
+(36273, 1048),
+(36273, 5725),
+(36273, 6521);
+
+DELETE FROM `creature_questender` WHERE `id` IN (2425, 36273);
+INSERT INTO `creature_questender` (`id`, `quest`) VALUES
+--
+(2425, 550),  -- Battle of Hillsbrad (wotlk version = 14351)
+(2425, 1048), -- Into The Scarlet Monastery
+(2425, 1978), -- The Deathstalkers
+(2425, 5725), -- The Power to Destroy...
+(2425, 6144), -- The Call to Command
+(2425, 6521), -- An Unholy Alliance
+(2425, 6522), -- An Unholy Alliance (wotlk version = 14352)
+--
+(36273, 550),
+(36273, 6144);
 
 REPLACE INTO `creature_queststarter` (`id`, `quest`) VALUES (2215, 550);
 UPDATE `quest_template` SET `RewardNextQuest` = 550 WHERE `ID` = 541;
