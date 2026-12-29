@@ -517,3 +517,6 @@ INSERT INTO `creature_formations` (`leaderGUID`, `memberGUID`, `dist`, `angle`, 
 (43201, @CGUID+13, 8, 150, 515, 0, 0),
 (43201, @CGUID+14, 8, 180, 515, 0, 0),
 (43201, @CGUID+15, 8, 210, 515, 0, 0);
+
+-- revert honor rank requirement
+UPDATE `item_template` SET `requiredhonorrank` = 0 WHERE `entry` = 30710;
