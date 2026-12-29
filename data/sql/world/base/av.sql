@@ -3079,6 +3079,83 @@ INSERT INTO `creature_equip_template` (`CreatureID`, `ID`, `ItemID1`, `ItemID2`,
 (213438, 1, 13160, 0, 5262, 18019),
 (213439, 1, 13150, 0, 5258, 18019);
 
+-- Kill reputation for the copies above and for the upgraded guardsmen and legionnaires
+DELETE FROM `creature_onkill_reputation` WHERE `creature_id` IN
+(113179, 122721, 131828, 113180, 122697, 131826, 113181, 122598, 131825, 113437, 122597, 132766, 113438, 122698, 131824, 113439, 122722, 131823,
+ 213179, 222721, 231828, 213180, 222697, 231826, 213181, 222598, 231825, 213437, 222597, 232766, 213438, 222698, 231824, 213439, 222722, 231823,
+ 113443, 122541, 131965, 113577, 122575, 132101, 112050, 122690, 132091, 112053, 122674, 131981, 113284, 122678, 131989,
+ 13333, 22719, 32127, 13424, 22533, 31934, 13329, 22688, 32069, 13334, 22720, 32132, 13425, 22538, 31939);
+
+INSERT INTO `creature_onkill_reputation` (`creature_id`, `RewOnKillRepFaction1`, `RewOnKillRepFaction2`, `MaxStanding1`, `IsTeamAward1`, `RewOnKillRepValue1`, `MaxStanding2`, `IsTeamAward2`, `RewOnKillRepValue2`, `TeamDependent`) VALUES
+--
+(113179, 730, 0, 7, 0, 5, 0, 0, 0, 0), -- Wing Commander Guse
+(122721, 730, 0, 7, 0, 5, 0, 0, 0, 0), -- Wing Commander Guse (1)
+(131828, 730, 0, 7, 0, 5, 0, 0, 0, 0), -- Wing Commander Guse (2)
+(113180, 730, 0, 7, 0, 5, 0, 0, 0, 0), -- Wing Commander Jeztor
+(122697, 730, 0, 7, 0, 5, 0, 0, 0, 0), -- Wing Commander Jeztor (1)
+(131826, 730, 0, 7, 0, 5, 0, 0, 0, 0), -- Wing Commander Jeztor (2)
+(113181, 730, 0, 7, 0, 5, 0, 0, 0, 0), -- Wing Commander Mulverick
+(122598, 730, 0, 7, 0, 5, 0, 0, 0, 0), -- Wing Commander Mulverick (1)
+(131825, 730, 0, 7, 0, 5, 0, 0, 0, 0), -- Wing Commander Mulverick (2)
+(113437, 729, 0, 7, 0, 5, 0, 0, 0, 0), -- Wing Commander Ichman
+(122597, 729, 0, 7, 0, 5, 0, 0, 0, 0), -- Wing Commander Ichman (1)
+(132766, 729, 0, 7, 0, 5, 0, 0, 0, 0), -- Wing Commander Ichman (2)
+(113438, 729, 0, 7, 0, 5, 0, 0, 0, 0), -- Wing Commander Slidore
+(122698, 729, 0, 7, 0, 5, 0, 0, 0, 0), -- Wing Commander Slidore (1)
+(131824, 729, 0, 7, 0, 5, 0, 0, 0, 0), -- Wing Commander Slidore (2)
+(113439, 729, 0, 7, 0, 5, 0, 0, 0, 0), -- Wing Commander Vipore
+(122722, 729, 0, 7, 0, 5, 0, 0, 0, 0), -- Wing Commander Vipore (1)
+(131823, 729, 0, 7, 0, 5, 0, 0, 0, 0), -- Wing Commander Vipore (2)
+(213179, 730, 0, 7, 0, 5, 0, 0, 0, 0), -- Wing Commander Guse
+(222721, 730, 0, 7, 0, 5, 0, 0, 0, 0), -- Wing Commander Guse (1)
+(231828, 730, 0, 7, 0, 5, 0, 0, 0, 0), -- Wing Commander Guse (2)
+(213180, 730, 0, 7, 0, 5, 0, 0, 0, 0), -- Wing Commander Jeztor
+(222697, 730, 0, 7, 0, 5, 0, 0, 0, 0), -- Wing Commander Jeztor (1)
+(231826, 730, 0, 7, 0, 5, 0, 0, 0, 0), -- Wing Commander Jeztor (2)
+(213181, 730, 0, 7, 0, 5, 0, 0, 0, 0), -- Wing Commander Mulverick
+(222598, 730, 0, 7, 0, 5, 0, 0, 0, 0), -- Wing Commander Mulverick (1)
+(231825, 730, 0, 7, 0, 5, 0, 0, 0, 0), -- Wing Commander Mulverick (2)
+(213437, 729, 0, 7, 0, 5, 0, 0, 0, 0), -- Wing Commander Ichman
+(222597, 729, 0, 7, 0, 5, 0, 0, 0, 0), -- Wing Commander Ichman (1)
+(232766, 729, 0, 7, 0, 5, 0, 0, 0, 0), -- Wing Commander Ichman (2)
+(213438, 729, 0, 7, 0, 5, 0, 0, 0, 0), -- Wing Commander Slidore
+(222698, 729, 0, 7, 0, 5, 0, 0, 0, 0), -- Wing Commander Slidore (1)
+(231824, 729, 0, 7, 0, 5, 0, 0, 0, 0), -- Wing Commander Slidore (2)
+(213439, 729, 0, 7, 0, 5, 0, 0, 0, 0), -- Wing Commander Vipore
+(222722, 729, 0, 7, 0, 5, 0, 0, 0, 0), -- Wing Commander Vipore (1)
+(231823, 729, 0, 7, 0, 5, 0, 0, 0, 0), -- Wing Commander Vipore (2)
+--
+(113443, 729, 0, 7, 0, 5, 0, 0, 0, 0), -- Druid of the Grove
+(122541, 729, 0, 7, 0, 5, 0, 0, 0, 0), -- Druid of the Grove (1)
+(131965, 729, 0, 7, 0, 5, 0, 0, 0, 0), -- Druid of the Grove (2)
+(113577, 729, 0, 7, 0, 5, 0, 0, 0, 0), -- Stormpike Ram Rider Commander
+(122575, 729, 0, 7, 0, 5, 0, 0, 0, 0), -- Stormpike Ram Rider Commander (1)
+(132101, 729, 0, 7, 0, 5, 0, 0, 0, 0), -- Stormpike Ram Rider Commander (2)
+(112050, 729, 0, 6, 0, 5, 0, 0, 0, 0), -- Stormpike Defender
+(122690, 729, 0, 6, 0, 5, 0, 0, 0, 0), -- Stormpike Defender (1)
+(132091, 729, 0, 6, 0, 5, 0, 0, 0, 0), -- Stormpike Defender (2)
+(112053, 730, 0, 6, 0, 5, 0, 0, 0, 0), -- Frostwolf Guardian
+(122674, 730, 0, 6, 0, 5, 0, 0, 0, 0), -- Frostwolf Guardian (1)
+(131981, 730, 0, 6, 0, 5, 0, 0, 0, 0), -- Frostwolf Guardian (2)
+(113284, 730, 0, 7, 0, 5, 0, 0, 0, 0), -- Frostwolf Shaman
+(122678, 730, 0, 7, 0, 5, 0, 0, 0, 0), -- Frostwolf Shaman (1)
+(131989, 730, 0, 7, 0, 5, 0, 0, 0, 0), -- Frostwolf Shaman (2)
+--
+(13333, 729, 0, 6, 0, 5, 0, 0, 0, 0), -- Veteran Guardsman
+(22719, 729, 0, 6, 0, 5, 0, 0, 0, 0), -- Veteran Guardsman (1)
+(32127, 729, 0, 6, 0, 5, 0, 0, 0, 0), -- Veteran Guardsman (2)
+(13424, 729, 0, 6, 0, 5, 0, 0, 0, 0), -- Champion Guardsman
+(22533, 729, 0, 6, 0, 5, 0, 0, 0, 0), -- Champion Guardsman (1)
+(31934, 729, 0, 6, 0, 5, 0, 0, 0, 0), -- Champion Guardsman (2)
+(13329, 730, 0, 6, 0, 5, 0, 0, 0, 0), -- Seasoned Legionnaire
+(22688, 730, 0, 6, 0, 5, 0, 0, 0, 0), -- Seasoned Legionnaire (1)
+(32069, 730, 0, 6, 0, 5, 0, 0, 0, 0), -- Seasoned Legionnaire (2)
+(13334, 730, 0, 6, 0, 5, 0, 0, 0, 0), -- Veteran Legionnaire
+(22720, 730, 0, 6, 0, 5, 0, 0, 0, 0), -- Veteran Legionnaire (1)
+(32132, 730, 0, 6, 0, 5, 0, 0, 0, 0), -- Veteran Legionnaire (2)
+(13425, 730, 0, 6, 0, 5, 0, 0, 0, 0), -- Champion Legionnaire
+(22538, 730, 0, 6, 0, 5, 0, 0, 0, 0), -- Champion Legionnaire (1)
+(31939, 730, 0, 6, 0, 5, 0, 0, 0, 0); -- Champion Legionnaire (2)
 
 -- Airstrikes
 DELETE FROM `creature_addon` WHERE `guid` BETWEEN @CGUID+331 AND  @CGUID+339;
