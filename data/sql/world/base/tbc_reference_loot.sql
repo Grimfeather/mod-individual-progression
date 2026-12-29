@@ -502,3 +502,7 @@ INSERT INTO `reference_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `
 (50501, 32411, 0, 0, 0, 1, 1, 1, 1, 'Design: Thundering Skyfire Diamond'),
 (50501, 33186, 0, 0, 0, 1, 1, 1, 1, 'Plans: Adamantite Weapon Chain'),
 (50501, 33954, 0, 0, 0, 1, 1, 1, 1, 'Plans: Hammer of Righteous Might');
+
+-- clean AC's creature_loot_template. On a new install 50501 is still empty when tbc_loot_fixes.sql does this
+-- Dread Creeper (351010) keeps Enchant Chest - Greater Stats, it comes from naxx40_creatures.sql
+DELETE FROM `creature_loot_template` WHERE `Reference` = 0 AND `Entry` <> 351010 AND `Item` IN (SELECT `Item` FROM `reference_loot_template` WHERE `Entry` = 50501);
