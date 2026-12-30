@@ -32,8 +32,8 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (12379, 0, 2, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0,                      'Unliving Caretaker - On Enrage - Say Line 0'),
 (12380, 0, 0, 0, 9, 0, 100, 0, 0, 0, 5000, 9000, 0, 5, 11, 11971, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0,            'Unliving Resident - Within 0-5 Range - Cast Sunder Armor'),
 (12380, 0, 1, 0, 105, 0, 50, 0, 6000, 8000, 6000, 9000, 0, 5, 11, 11978, 1, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0,     'Unliving Resident - Target Casting - Cast Kick'),
-(12381, 0, 0, 0, 6, 0, 100, 512, 0, 0, 0, 0, 0, 0, 11, 20789, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0,                   'Ley Sprite - On Death - Cast Detonate'),
-(12382, 0, 0, 0, 6, 0, 100, 512, 0, 0, 0, 0, 0, 0, 11, 20789, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0,                   'Mana Sprite - On Death - Cast Detonate');
+(12381, 0, 0, 0, 6, 0, 100, 512, 0, 0, 0, 0, 0, 0, 11, 20789, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0,                'Ley Sprite - On Death - Cast Detonate'),
+(12382, 0, 0, 0, 6, 0, 100, 512, 0, 0, 0, 0, 0, 0, 11, 20789, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0,                'Mana Sprite - On Death - Cast Detonate');
 
 DELETE FROM `creature_text` WHERE `CreatureID` IN (7371, 7372, 7379);
 INSERT INTO `creature_text` (`CreatureID`, `GroupID`, `ID`, `Text`, `Type`, `Language`, `Probability`, `Emote`, `Duration`, `Sound`, `BroadcastTextId`, `TextRange`, `comment`) VALUES
