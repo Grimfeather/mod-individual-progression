@@ -1,8 +1,8 @@
 /* smart scripts */
 UPDATE `creature_template` SET `AIName` = 'SmartAI' WHERE `entry` IN
-(7370, 7371, 7372, 7376, 7379, 12377, 12378, 12379, 12380);
+(7370, 7371, 7372, 7376, 7379, 12377, 12378, 12379, 12380, 12381, 12382);
 DELETE FROM `smart_scripts` WHERE `source_type` = 0 AND `entryorguid` IN
-(7370, 7371, 7372, 7376, 7379, 12377, 12378, 12379, 12380);
+(7370, 7371, 7372, 7376, 7379, 12377, 12378, 12379, 12380, 12381, 12382);
 
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`,
 `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `event_param6`,
@@ -31,7 +31,9 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (12379, 0, 1, 2, 2, 0, 100, 1, 0, 30, 0, 0, 0, 0, 11, 8599, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0,                  'Unliving Caretaker - Between 0-30% Health - Cast Enrage (No Repeat)'),
 (12379, 0, 2, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0,                      'Unliving Caretaker - On Enrage - Say Line 0'),
 (12380, 0, 0, 0, 9, 0, 100, 0, 0, 0, 5000, 9000, 0, 5, 11, 11971, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0,            'Unliving Resident - Within 0-5 Range - Cast Sunder Armor'),
-(12380, 0, 1, 0, 105, 0, 50, 0, 6000, 8000, 6000, 9000, 0, 5, 11, 11978, 1, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0,     'Unliving Resident - Target Casting - Cast Kick');
+(12380, 0, 1, 0, 105, 0, 50, 0, 6000, 8000, 6000, 9000, 0, 5, 11, 11978, 1, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0,     'Unliving Resident - Target Casting - Cast Kick'),
+(12381, 0, 0, 0, 6, 0, 100, 512, 0, 0, 0, 0, 0, 11, 20789, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0,                   'Ley Sprite - On Death - Cast Detonate'),
+(12382, 0, 0, 0, 6, 0, 100, 512, 0, 0, 0, 0, 0, 11, 20789, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0,                   'Mana Sprite - On Death - Cast Detonate');
 
 DELETE FROM `creature_text` WHERE `CreatureID` IN (7371, 7372, 7379);
 INSERT INTO `creature_text` (`CreatureID`, `GroupID`, `ID`, `Text`, `Type`, `Language`, `Probability`, `Emote`, `Duration`, `Sound`, `BroadcastTextId`, `TextRange`, `comment`) VALUES
@@ -2030,8 +2032,4 @@ INSERT INTO `waypoint_data` (`id`, `point`, `position_x`, `position_y`, `positio
 (3509990, 45, -11153.730469, -2089.702393, 47.908920,  100.000000, 0);
 
 -- Remove loot from Mana Sprite and Ley Sprite.
-UPDATE `creature_template` SET `AIName`='SmartAI', `mingold`=0, `maxgold`=0 WHERE `entry` IN (12382, 12381);
-DELETE FROM `smart_scripts` WHERE `entryorguid` IN (12381, 12382);
-INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
-(12381, 0, 0, 0, 6, 0, 100, 512, 0, 0, 0, 0, 0, 11, 20789, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 'Cast Spell on Death'),
-(12382, 0, 0, 0, 6, 0, 100, 512, 0, 0, 0, 0, 0, 11, 20789, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 'Cast Spell on Death');
+UPDATE `creature_template` SET `mingold` = 0, `maxgold` = 0 WHERE `entry` IN (12382, 12381);
