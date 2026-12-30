@@ -2030,7 +2030,7 @@ INSERT INTO `creature_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `Q
 (28132, 50501, 50501, 0.15, 0, 1, 1, 1, 1, 'ReferenceTable - Formula, Plans, Schematics');
 
 -- clean AC's creature_loot_template
-DELETE FROM `creature_loot_template` WHERE `Reference` = 0 AND `Item` IN (SELECT `Item` FROM `reference_loot_template` WHERE `Entry` = 50501);
+DELETE FROM `creature_loot_template` WHERE `Reference` = 0 AND `Item` IN (SELECT `Item` FROM `reference_loot_template` WHERE `Entry` = 50501) AND `Entry` != 351010;
 
 -- clean AC's conditions
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 1 AND `SourceEntry` IN (24205, 24305, 24171, 24198, 22914, 24210, 24167, 24305, 23635, 24296, 24301, 24215, 24170, 31876);
