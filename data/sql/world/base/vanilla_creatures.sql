@@ -18011,10 +18011,10 @@ UPDATE `creature_template` SET `maxlevel` = 1, `DamageModifier` = 1.3, `RangeAtt
 UPDATE `creature_template` SET `maxlevel` = 1, `DamageModifier` = 1.3, `RangeAttackTime` = 2200 WHERE `entry` = 12371;
 
 /*  Ley Sprite  */
-UPDATE `creature_template` SET `DamageModifier` = 1.5 WHERE `entry` = 12381;
+UPDATE `creature_template` SET `DamageModifier` = 1.5, `mingold` = 0, `maxgold` = 0 WHERE `entry` = 12381;
 
 /*  Mana Sprite  */
-UPDATE `creature_template` SET `DamageModifier` = 1.45 WHERE `entry` = 12382;
+UPDATE `creature_template` SET `DamageModifier` = 1.45, `mingold` = 0, `maxgold` = 0 WHERE `entry` = 12382;
 
 /*  Nibbles  */
 UPDATE `creature_template` SET `speed_run` = 0.857143, `DamageModifier` = 1.3 WHERE `entry` = 12383;
