@@ -16,7 +16,17 @@
 
 namespace
 {
+    // One entry per running AV. Only ip_av_quests_bg adds and removes entries, the map threads just look them up.
     std::unordered_map<uint32, AVQuestState> avState;
+
+    AVQuestState* FindAVState(Battleground* bg)
+    {
+        if (!bg || bg->GetBgTypeID(true) != BATTLEGROUND_AV)
+            return nullptr;
+
+        auto itr = avState.find(bg->GetInstanceID());
+        return itr != avState.end() ? &itr->second : nullptr;
+    }
 
     uint32 ScrapsThreshold(uint8 tier)
     {
@@ -62,46 +72,49 @@ namespace
         return UpgradeReady(state, team) ? texts.ready[tier] : texts.notReady[tier];
     }
 
-    // Upgrade every DB-spawned defender of `team` to `newTier`, summons are not effected.
-    // Dead defenders only get their original entry moved up; Creature::Respawn() then brings them back already upgraded. 
-    void UpgradeDefenders(Battleground* bg, TeamId team, uint8 newTier)
+    // Upgrade `defender` to `newTier` if it is a lower tier of one of the chains of `team`.
+    // Dead defenders only get their original entry moved up, see ip_av_quests_defenders for their respawn.
+    bool UpgradeDefender(Creature* defender, TeamId team, uint8 newTier)
     {
         auto const& chains = team == TEAM_ALLIANCE ? AV_ALLIANCE_DEFENDER_CHAINS : AV_HORDE_DEFENDER_CHAINS;
 
-        for (auto const& pair : bg->GetBgMap()->GetCreatureBySpawnIdStore())
+        for (AVDefenderChain const& chain : chains)
         {
-            Creature* defender = pair.second;
-            if (!defender)
+            if (!chain.entries[0]) // placeholder chain, not filled in yet
                 continue;
 
-            for (AVDefenderChain const& chain : chains)
+            bool isLowerTier = false;
+            for (uint8 tier = 0; tier < newTier; ++tier)
             {
-                if (!chain.entries[0]) // placeholder chain, not filled in yet
-                    continue;
-
-                bool isLowerTier = false;
-                for (uint8 tier = 0; tier < newTier; ++tier)
+                if (defender->GetEntry() == chain.entries[tier])
                 {
-                    if (defender->GetEntry() == chain.entries[tier])
-                    {
-                        isLowerTier = true;
-                        break;
-                    }
+                    isLowerTier = true;
+                    break;
                 }
-
-                if (!isLowerTier)
-                    continue;
-
-                defender->SetOriginalEntry(chain.entries[newTier]);
-                if (chain.upgradeAliveImmediately && defender->IsAlive())
-                {
-                    uint16 currentFaction = defender->GetFaction();
-                    defender->UpdateEntry(chain.entries[newTier], defender->GetCreatureData(), true);
-                    defender->SetFaction(currentFaction);
-                }
-                break;
             }
+
+            if (!isLowerTier)
+                continue;
+
+            defender->SetOriginalEntry(chain.entries[newTier]);
+            if (chain.upgradeAliveImmediately && defender->IsAlive())
+            {
+                uint16 currentFaction = defender->GetFaction();
+                defender->UpdateEntry(chain.entries[newTier], defender->GetCreatureData(), true);
+                defender->SetFaction(currentFaction);
+            }
+            return true;
         }
+
+        return false;
+    }
+
+    // Upgrade every DB-spawned defender of `team` to `newTier`, summons are not effected.
+    void UpgradeDefenders(Battleground* bg, TeamId team, uint8 newTier)
+    {
+        for (auto const& pair : bg->GetBgMap()->GetCreatureBySpawnIdStore())
+            if (Creature* defender = pair.second)
+                UpgradeDefender(defender, team, newTier);
     }
 
     void HandleBossTurnIn(Player* player, AVQuestState& state, TeamId team, uint32 points)
@@ -394,11 +407,11 @@ public:
         if (!player || !quest)
             return;
 
-        Battleground* bg = player->GetBattleground();
-        if (!bg || bg->GetBgTypeID(true) != BATTLEGROUND_AV)
+        AVQuestState* avQuestState = FindAVState(player->GetBattleground());
+        if (!avQuestState)
             return;
 
-        AVQuestState& state = avState[bg->GetInstanceID()];
+        AVQuestState& state = *avQuestState;
 
         switch (quest->GetQuestId())
         {
@@ -563,12 +576,8 @@ private:
         if (entry != NPC_MURGOT_DEEPFORGE && entry != NPC_SMITH_REGZAR)
             return nullptr;
 
-        Battleground* bg = player->GetBattleground();
-        if (!bg || bg->GetBgTypeID(true) != BATTLEGROUND_AV)
-            return nullptr;
-
         team = entry == NPC_MURGOT_DEEPFORGE ? TEAM_ALLIANCE : TEAM_HORDE;
-        return &avState[bg->GetInstanceID()];
+        return FindAVState(player->GetBattleground());
     }
 
     static AVQuestState* GetStateStables(Player* player, Creature* creature, TeamId& team)
@@ -577,20 +586,22 @@ private:
         if (entry != NPC_CAV_CMDR_A && entry != NPC_CAV_CMDR_H)
             return nullptr;
 
-        Battleground* bg = player->GetBattleground();
-        if (!bg || bg->GetBgTypeID(true) != BATTLEGROUND_AV)
-            return nullptr;
-
         team = entry == NPC_CAV_CMDR_A ? TEAM_ALLIANCE : TEAM_HORDE;
-        return &avState[bg->GetInstanceID()];
+        return FindAVState(player->GetBattleground());
     }
 };
 
-// Clear per-match state when the BG is destroyed so avState can't grow forever.
+// The per-match state lives as long as the BG. Both hooks run in the world thread, outside the map updates.
 class ip_av_quests_bg : public AllBattlegroundScript
 {
 public:
     ip_av_quests_bg() : AllBattlegroundScript("ip_av_quests_bg") {}
+
+    void OnBattlegroundCreate(Battleground* bg) override
+    {
+        if (bg && bg->GetBgTypeID(true) == BATTLEGROUND_AV)
+            avState.try_emplace(bg->GetInstanceID());
+    }
 
     void OnBattlegroundDestroy(Battleground* bg) override
     {
@@ -599,9 +610,38 @@ public:
     }
 };
 
+// By default (Respawn.ForceCompatibilityMode = 0) the core respawns a dead defender as a new creature with its DB entry.
+// Give it the current tier of its team again.
+class ip_av_quests_defenders : public AllCreatureScript
+{
+public:
+    ip_av_quests_defenders() : AllCreatureScript("ip_av_quests_defenders") {}
+
+    void OnCreatureAddWorld(Creature* creature) override
+    {
+        if (!creature->GetSpawnId() || !creature->GetMap()->IsBattleground())
+            return;
+
+        AVQuestState* state = FindAVState(creature->GetMap()->ToBattlegroundMap()->GetBG());
+        if (!state)
+            return;
+
+        for (TeamId team : { TEAM_ALLIANCE, TEAM_HORDE })
+        {
+            if (UpgradeDefender(creature, team, state->defenderTier[team]))
+            {
+                if (creature->IsAlive())
+                    creature->SetFullHealth(); // UpdateEntry() keeps the health of the old tier
+                return;
+            }
+        }
+    }
+};
+
 void AddSC_mod_individual_progression_av_quests()
 {
     new ip_av_quests_player();
     new ip_av_quests_gossip();
     new ip_av_quests_bg();
+    new ip_av_quests_defenders();
 }
