@@ -3,6 +3,7 @@
 #include "BattlefieldMgr.h"
 #include "ScriptedGossip.h"
 #include "GameTime.h"
+#include "WorldConfig.h"
 
 enum eWGqueuenpctext
 {

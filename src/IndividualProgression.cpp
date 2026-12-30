@@ -7,6 +7,7 @@
 #include "Mail.h"
 #include "ReputationMgr.h"
 #include "PetDefines.h"
+#include "WorldConfig.h"
 
 IndividualProgression* IndividualProgression::instance()
 {
