@@ -2030,6 +2030,3 @@ INSERT INTO `waypoint_data` (`id`, `point`, `position_x`, `position_y`, `positio
 (3509990, 43, -11148.305664, -2128.738281, 55.437210,  100.000000, 0),
 (3509990, 44, -11145.987305, -2110.421875, 50.485939,  100.000000, 0),
 (3509990, 45, -11153.730469, -2089.702393, 47.908920,  100.000000, 0);
-
--- Remove loot from Mana Sprite and Ley Sprite.
-UPDATE `creature_template` SET `mingold` = 0, `maxgold` = 0 WHERE `entry` IN (12382, 12381);
