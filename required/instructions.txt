@@ -1,5 +1,4 @@
-instructions for: core-update.7z
-this file contains 3 files
+instructions for:
 BattlegroundAV.cpp
 BattlegroundAV.h
 edit2.png
